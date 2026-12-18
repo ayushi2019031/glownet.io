@@ -56,6 +56,8 @@
     Array.prototype.forEach.call(document.querySelectorAll('.js-cat-name'), function (e) { e.textContent = crew.name; });
     var hit = $('atlas-cat-hit');
     if (hit) hit.setAttribute('aria-label', 'Talk to ' + crew.name + ' the cat');
+    var pat = $('atlas-portrait');
+    if (pat) pat.setAttribute('aria-label', 'Pat ' + crew.name);
   }
   updateNames();
   var pins = Array.prototype.slice.call(map.querySelectorAll('.atlas-pin'));
@@ -254,18 +256,21 @@
   var SPEED = 75; // map units per second
   var SIT = { x: 20, y: 4 }; // the cat sits beside a pin, not on it
 
-  var cat = (function () {
-    var g = $('atlas-cat');
+  // Draws the cat (with every wardrobe piece, hidden until worn) into an SVG
+  // group. Used twice: the small cartographer on the map and the big portrait.
+  function drawCat(g) {
     var flip = el('g', {}, g); // faces left/right
     var body = el('g', { 'class': 'atlas__cat-body' }, flip); // bobs while walking
     var k = 1.8;
     function s(n) { return (n * k).toFixed(2); }
+    g.insertBefore(el('ellipse', { cx: 0, cy: s(7), rx: s(8), ry: s(1.8), 'class': 'atlas__cat-shadow' }), flip);
     el('path', { d: 'M' + s(7) + ' ' + s(3) + ' Q' + s(13) + ' ' + s(3) + ' ' + s(12) + ' ' + s(-3), 'class': 'atlas__cat-tail' }, body);
     el('path', { d: 'M' + s(-6) + ' ' + s(-4) + ' L' + s(-3) + ' ' + s(-9) + ' L' + s(-1) + ' ' + s(-3) + ' Z', 'class': 'atlas__cat-fur' }, body);
     el('path', { d: 'M' + s(6) + ' ' + s(-4) + ' L' + s(3) + ' ' + s(-9) + ' L' + s(1) + ' ' + s(-3) + ' Z', 'class': 'atlas__cat-fur' }, body);
     el('ellipse', { cx: 0, cy: s(1), rx: s(7.5), ry: s(6), 'class': 'atlas__cat-fur' }, body);
-    el('circle', { cx: s(-2.6), cy: s(0.5), r: 1.1, 'class': 'atlas__cat-eye' }, body);
-    el('circle', { cx: s(2.6), cy: s(0.5), r: 1.1, 'class': 'atlas__cat-eye' }, body);
+    var eyes = el('g', { 'class': 'atlas__cat-eyes' }, body);
+    el('circle', { cx: s(-2.6), cy: s(0.5), r: 1.3, 'class': 'atlas__cat-eye' }, eyes);
+    el('circle', { cx: s(2.6), cy: s(0.5), r: 1.3, 'class': 'atlas__cat-eye' }, eyes);
     el('path', { d: 'M' + s(-3.8) + ' ' + s(0.8) + ' h' + s(2.4) + ' M' + s(1.4) + ' ' + s(0.8) + ' h' + s(2.4), 'class': 'atlas__cat-shut' }, body);
 
     // The wardrobe. Each piece is a few plain shapes; CSS shows what is worn.
@@ -284,6 +289,16 @@
     el('rect', { x: s(-14), y: s(1.5), width: s(4), height: s(5), rx: 1, 'class': 'atlas__lantern' }, lantern);
     el('path', { d: 'M' + s(-5) + ' ' + s(-5.5) + ' L' + s(-5.6) + ' ' + s(-11.5) + ' L' + s(-2.6) + ' ' + s(-8.4) + ' L0 ' + s(-12.6) +
       ' L' + s(2.6) + ' ' + s(-8.4) + ' L' + s(5.6) + ' ' + s(-11.5) + ' L' + s(5) + ' ' + s(-5.5) + ' Z', 'class': 'atlas__crown' }, wear('crown'));
+    return { flip: flip, body: body };
+  }
+
+  // The big portrait in the dressing room: same cat, drawn once, facing the text.
+  var portraitCat = $('atlas-portrait-cat');
+  if (portraitCat) drawCat(portraitCat).flip.setAttribute('transform', 'scale(-1 1)');
+
+  var cat = (function () {
+    var g = $('atlas-cat');
+    var drawn = drawCat(g), flip = drawn.flip;
 
     var zzz = el('text', { x: 13, y: -20, 'class': 'atlas__cat-zzz' }, g);
     zzz.textContent = 'z z';
@@ -338,7 +353,7 @@
       var len = Math.hypot(dx, dy) || 1;
       var ox = -dy / len * 3 * stepSide, oy = dx / len * 3 * stepSide;
       stepSide = -stepSide;
-      el('ellipse', { cx: (pos.x + ox).toFixed(1), cy: (pos.y + 5 + oy).toFixed(1), rx: 1.6, ry: 1.2, 'class': 'atlas__paw' }, paws)
+      el('ellipse', { cx: (pos.x + ox).toFixed(1), cy: (pos.y + 7 + oy).toFixed(1), rx: 1.7, ry: 1.3, 'class': 'atlas__paw' }, paws)
         .addEventListener('animationend', function (e) { e.target.remove(); });
     }
 
@@ -379,7 +394,7 @@
         if (Math.abs(dx) > 0.05) facing = dx < 0 ? -1 : 1;
         sinceStep += Math.hypot(dx, dy);
         pos = next;
-        if (sinceStep > 11) { sinceStep = 0; pawPrint(dx, dy); }
+        if (sinceStep > 12) { sinceStep = 0; pawPrint(dx, dy); }
         render();
         if (t < 1) { requestAnimationFrame(frame); return; }
         at = target;
@@ -406,8 +421,11 @@
     }
 
     function dress(list) {
-      ['scarf', 'spyglass', 'hat', 'lantern', 'crown'].forEach(function (id) {
-        g.classList.toggle('wear-' + id, list.indexOf(id) !== -1);
+      [g, portraitCat].forEach(function (who) {
+        if (!who) return;
+        ['scarf', 'spyglass', 'hat', 'lantern', 'crown'].forEach(function (id) {
+          who.classList.toggle('wear-' + id, list.indexOf(id) !== -1);
+        });
       });
     }
 
@@ -514,6 +532,17 @@
     chatter++;
   });
 
+  var portrait = $('atlas-portrait');
+  var pats = 0;
+  portrait.addEventListener('click', function () {
+    portrait.classList.remove('is-hopping');
+    void portrait.offsetWidth; // restart the hop
+    portrait.classList.add('is-hopping');
+    var purrs = ['Prrrr.', 'Mrrp!', 'Again! Again!', 'Prrrrrrrr…', 'I\'m very handsome, yes.'];
+    cat.wake();
+    cat.say(purrs[pats++ % purrs.length], 1800);
+  });
+
   var WARDROBE = [
     { id: 'scarf', label: 'Scarf', quest: null },
     { id: 'spyglass', label: 'Spyglass', quest: 'landing' },
@@ -549,7 +578,12 @@
         Array.prototype.forEach.call(wardrobe.children, function (c, i) {
           if (c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed', crew.wear.indexOf(WARDROBE[i].id) !== -1 ? 'true' : 'false');
         });
-        if (on) cat.say(item.id === 'crown' ? 'Bow before the Cartographer.' : 'How do I look?', 2200);
+        if (on) {
+          cat.say(item.id === 'crown' ? 'Bow before the Cartographer.' : 'How do I look?', 2200);
+          portrait.classList.remove('is-hopping');
+          void portrait.offsetWidth;
+          portrait.classList.add('is-hopping');
+        }
       });
     } else {
       b.disabled = true;

@@ -758,9 +758,10 @@ a:hover { color: var(--ink); }
 .atlas__compass-pivot { fill: var(--ink); }
 
 .atlas__cat-fur { fill: var(--ink); }
-.atlas__cat-tail { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.atlas__cat-shadow { fill: var(--ink); opacity: 0.14; }
+.atlas__cat-tail { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
 .atlas__cat-eye { fill: var(--paper); }
-.atlas__cat-scarf { fill: none; stroke: var(--filament); stroke-width: 2.2; stroke-linecap: round; }
+.atlas__cat-scarf { fill: none; stroke: var(--filament); stroke-width: 2.6; stroke-linecap: round; }
 .atlas__cat.is-walking .atlas__cat-body { animation: atlas-trot 0.32s ease-in-out infinite alternate; }
 
 .atlas__map.is-paused * { animation-play-state: paused !important; }
@@ -1010,7 +1011,7 @@ a:hover { color: var(--ink); }
 .atlas__lantern-glow { fill: var(--filament); opacity: 0.25; }
 .atlas__crown { fill: var(--filament); stroke: var(--ink); stroke-width: 0.8; stroke-linejoin: round; }
 
-.atlas__cat-shut { display: none; fill: none; stroke: var(--paper); stroke-width: 0.9; stroke-linecap: round; }
+.atlas__cat-shut { display: none; fill: none; stroke: var(--paper); stroke-width: 1; stroke-linecap: round; }
 .atlas__cat-zzz {
   display: none;
   font-family: var(--display);
@@ -1033,7 +1034,7 @@ a:hover { color: var(--ink); }
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
-  z-index: 2;
+  z-index: 1; // pins come later in the page, so they win where the two overlap
 }
 .atlas__cat-hit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
@@ -1070,7 +1071,47 @@ a:hover { color: var(--ink); }
 .atlas__bubble.is-below { transform: translate(-50%, 24px); }
 .atlas__bubble.is-below::after { bottom: auto; top: -6px; transform: rotate(225deg); }
 
-.atlas__crew { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+// the dressing room: a big portrait of the cat beside its name and wardrobe
+.atlas__crew {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.7rem 1.2rem 0.7rem 0.7rem;
+  margin-bottom: 0.3rem;
+  border: 1px solid var(--filament);
+  border-radius: 14px;
+  background: var(--paper-raised);
+}
+.atlas__crew[hidden] { display: none; }
+.atlas__crew-info { display: grid; gap: 6px; min-width: 0; }
+.atlas__crew-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.atlas__crew-tip { font-size: 0.75rem; color: var(--ink-soft); margin: 0; opacity: 0.85; }
+
+.atlas__portrait {
+  flex-shrink: 0;
+  width: 168px; height: 122px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 72%, var(--tile) 0 38%, transparent 70%), var(--sea);
+  cursor: pointer;
+}
+.atlas__portrait svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.atlas__portrait:hover { background: radial-gradient(ellipse at 50% 72%, var(--filament) 0 34%, transparent 70%), var(--sea); }
+.atlas__portrait:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.atlas__portrait .atlas__cat-eyes { animation: atlas-blink 5.5s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.atlas__portrait .atlas__cat-tail { animation: atlas-sway 2.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0% 100%; }
+.atlas__portrait.is-hopping .atlas__cat-body { animation: atlas-hop 420ms ease-out; }
+.atlas__portrait .atlas__cat-shadow { opacity: 0.18; }
+
+@keyframes atlas-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes atlas-sway  { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+@keyframes atlas-hop   { 40% { transform: translateY(-5px); } 70% { transform: translateY(0.5px); } }
+
+@media (max-width: 600px) {
+  .atlas__crew { flex-direction: column; align-items: flex-start; padding: 0.8rem; }
+  .atlas__portrait { width: 100%; height: 150px; }
+}
 .atlas__crew-name {
   font-family: var(--display);
   font-variation-settings: 'SOFT' 50, 'WONK' 1;
@@ -1258,7 +1299,7 @@ a:hover { color: var(--ink); }
 
 // The map needs room; on small screens the ship's log carries the atlas.
 @media (max-width: 600px) {
-  .atlas__map, .atlas__routes, .atlas__wardrobe { display: none !important; }
+  .atlas__map, .atlas__routes { display: none !important; }
   .atlas__small-screen { display: block; color: var(--ink-soft); font-style: italic; }
   .atlas__log { justify-items: start; }
   .atlas__head { flex-direction: column; align-items: flex-start; }

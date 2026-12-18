@@ -253,15 +253,23 @@
 
   <div class="atlas__console">
     <div class="atlas__crew" id="atlas-crew" hidden>
-      <span class="atlas__console-label">Cartographer</span>
-      <span class="atlas__crew-name js-cat-name">Mocha</span>
-      <button type="button" class="atlas__crew-rename" id="atlas-rename" aria-expanded="false" aria-controls="atlas-rename-form">rename</button>
-      <form class="atlas__crew-form" id="atlas-rename-form" hidden>
-        <label class="atlas__sr" for="atlas-name-input">The cat's name</label>
-        <input id="atlas-name-input" type="text" maxlength="16" autocomplete="off" spellcheck="false">
-        <button type="submit">Save</button>
-      </form>
-      <span class="atlas__wardrobe" id="atlas-wardrobe" role="group" aria-label="Wardrobe"></span>
+      <button type="button" class="atlas__portrait" id="atlas-portrait" aria-label="Pat the cat">
+        <svg viewBox="-36 -29 66 48" aria-hidden="true" focusable="false"><g id="atlas-portrait-cat" class="atlas__cat"></g></svg>
+      </button>
+      <div class="atlas__crew-info">
+        <span class="atlas__console-label">Your cartographer</span>
+        <div class="atlas__crew-line">
+          <span class="atlas__crew-name js-cat-name">Mocha</span>
+          <button type="button" class="atlas__crew-rename" id="atlas-rename" aria-expanded="false" aria-controls="atlas-rename-form">rename</button>
+          <form class="atlas__crew-form" id="atlas-rename-form" hidden>
+            <label class="atlas__sr" for="atlas-name-input">The cat's name</label>
+            <input id="atlas-name-input" type="text" maxlength="16" autocomplete="off" spellcheck="false">
+            <button type="submit">Save</button>
+          </form>
+        </div>
+        <span class="atlas__wardrobe" id="atlas-wardrobe" role="group" aria-label="Wardrobe"></span>
+        <p class="atlas__crew-tip">Finish quests to find new things to wear. Click the portrait for a pat.</p>
+      </div>
     </div>
     <div class="atlas__voyage" id="atlas-voyage" hidden>
       <span class="atlas__console-label">Next voyage</span>
