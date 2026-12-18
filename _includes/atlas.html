@@ -1,0 +1,117 @@
+{%- comment -%}
+  The Glownet Atlas: every piece of writing as a landmark on a hand-drawn map.
+  Param: posts (the visible blog posts). Research and musings come from their collections.
+  Slots and region names live in _data/atlas.yml.
+{%- endcomment -%}
+{%- assign regions = site.data.atlas.regions -%}
+{%- assign workshop_items = include.posts | sort: "date" -%}
+{%- assign paper_items = site.research | sort: "date" -%}
+{%- assign garden_items = site.musings | sort: "date" -%}
+
+<section class="atlas" aria-labelledby="atlas-title">
+  <div class="atlas__head">
+    <h2 id="atlas-title" class="atlas__title">The Glownet Atlas</h2>
+    <p class="atlas__hint">Every piece of writing is a landmark. Dotted routes join pieces that share a topic.</p>
+  </div>
+
+  <div class="atlas__map" id="atlas-map">
+    <svg class="atlas__terrain" viewBox="0 0 900 560" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="atlas-grid" width="75" height="70" patternUnits="userSpaceOnUse">
+          <path d="M75 0 V70 M0 70 H75" class="atlas__graticule"/>
+        </pattern>
+        <path id="atlas-land-workshop" d="M70 140 C90 80 190 50 280 70 C360 85 440 70 470 140 C495 200 455 250 475 320 C495 400 420 480 330 490 C250 500 200 470 140 480 C80 490 40 420 55 350 C65 290 40 220 70 140 Z"/>
+        <path id="atlas-land-papers-a" d="M560 95 C578 55 650 48 692 72 C724 92 718 150 682 172 C642 192 572 172 558 132 Z"/>
+        <path id="atlas-land-papers-b" d="M728 122 C758 84 830 88 852 128 C872 174 832 218 790 213 C744 208 712 162 728 122 Z"/>
+        <path id="atlas-land-papers-c" d="M618 210 C645 193 692 203 697 235 C702 267 660 282 628 270 C602 259 598 225 618 210 Z"/>
+        <path id="atlas-land-garden" d="M560 360 C590 320 680 312 742 328 C812 344 872 380 862 440 C852 502 770 527 690 517 C608 507 538 472 544 420 C547 395 544 380 560 360 Z"/>
+      </defs>
+
+      <rect class="atlas__sea" width="900" height="560"/>
+      <rect width="900" height="560" fill="url(#atlas-grid)"/>
+
+      <g class="atlas__waves">
+        <path d="M505 60 q6 -5 12 0 t12 0"/>
+        <path d="M30 60 q6 -5 12 0 t12 0"/>
+        <path d="M500 175 q6 -5 12 0 t12 0"/>
+        <path d="M712 285 q6 -5 12 0 t12 0"/>
+        <path d="M845 300 q6 -5 12 0 t12 0"/>
+        <path d="M15 250 q6 -5 12 0 t12 0"/>
+        <path d="M500 380 q6 -5 12 0 t12 0"/>
+        <path d="M410 525 q6 -5 12 0 t12 0"/>
+        <path d="M30 470 q6 -5 12 0 t12 0"/>
+        <path d="M860 530 q6 -5 12 0 t12 0"/>
+      </g>
+
+      <g class="atlas__shallows">
+        <use href="#atlas-land-workshop"/><use href="#atlas-land-papers-a"/><use href="#atlas-land-papers-b"/>
+        <use href="#atlas-land-papers-c"/><use href="#atlas-land-garden"/>
+      </g>
+      <g class="atlas__land atlas__land--workshop"><use href="#atlas-land-workshop"/></g>
+      <g class="atlas__land atlas__land--papers">
+        <use href="#atlas-land-papers-a"/><use href="#atlas-land-papers-b"/><use href="#atlas-land-papers-c"/>
+      </g>
+      <g class="atlas__land atlas__land--garden"><use href="#atlas-land-garden"/></g>
+
+      <!-- scenery: hills on the coast, palms on the isles, trees in the garden -->
+      <g class="atlas__scenery">
+        <path d="M95 205 l10 -14 l10 14 M108 205 l8 -10 l8 10"/>
+        <path d="M440 245 l10 -14 l10 14"/>
+        <path d="M80 420 l9 -12 l9 12 M92 420 l7 -9 l7 9"/>
+        <path d="M285 290 l10 -14 l10 14"/>
+        <path d="M840 140 c-2 -9 -1 -15 2 -20 M842 120 c-6 -3 -10 -1 -12 3 M842 120 c5 -4 10 -2 12 2"/>
+        <path d="M585 150 c-2 -9 -1 -15 2 -20 M587 130 c-6 -3 -10 -1 -12 3 M587 130 c5 -4 10 -2 12 2"/>
+      </g>
+      <g class="atlas__trees">
+        <circle cx="570" cy="400" r="6"/><circle cx="760" cy="350" r="5"/><circle cx="845" cy="420" r="6"/>
+        <circle cx="772" cy="495" r="5"/><circle cx="655" cy="355" r="4.5"/>
+      </g>
+
+      <g id="atlas-trails" class="atlas__trails"></g>
+
+      <!-- a small boat between the islands -->
+      <g class="atlas__boat" transform="translate(498 470)">
+        <path d="M0 10 h26 l-5 7 h-16 z" class="atlas__boat-hull"/>
+        <path d="M13 9 V-8 L24 6 Z" class="atlas__boat-sail"/>
+      </g>
+
+      <!-- compass rose -->
+      <g class="atlas__compass" transform="translate(512 282)">
+        <circle r="21" class="atlas__compass-ring"/>
+        <path d="M0 -19 L5 0 L0 19 L-5 0 Z" class="atlas__compass-needle"/>
+        <path d="M0 -19 L5 0 L-5 0 Z" class="atlas__compass-north"/>
+        <path d="M-19 0 L0 -4 L19 0 L0 4 Z" class="atlas__compass-cross"/>
+        <text y="-26" class="atlas__compass-n">N</text>
+      </g>
+
+      <text x="265" y="529" class="atlas__region-name">{{ regions.workshop.name }}</text>
+      <text x="265" y="546" class="atlas__region-note">{{ regions.workshop.note }}</text>
+      <text x="706" y="26" class="atlas__region-name">{{ regions.papers.name }}</text>
+      <text x="706" y="43" class="atlas__region-note">{{ regions.papers.note }}</text>
+      <text x="706" y="537" class="atlas__region-name">{{ regions.garden.name }}</text>
+      <text x="706" y="553" class="atlas__region-note">{{ regions.garden.note }}</text>
+
+      <g class="atlas__scale" transform="translate(22 535)">
+        <path d="M0 0 h60 M0 -4 v8 M30 -3 v6 M60 -4 v8"/>
+        <text x="0" y="16">1 cm ≈ 1 idea</text>
+      </g>
+    </svg>
+
+    <nav class="atlas__pins" aria-label="Map of all writing">
+      {%- for item in workshop_items -%}
+        {%- assign slot = regions.workshop.slots[forloop.index0] -%}
+        {%- include atlas-pin.html item=item slot=slot region="workshop" region_name=regions.workshop.name -%}
+      {%- endfor -%}
+      {%- for item in paper_items -%}
+        {%- assign slot = regions.papers.slots[forloop.index0] -%}
+        {%- include atlas-pin.html item=item slot=slot region="papers" region_name=regions.papers.name -%}
+      {%- endfor -%}
+      {%- for item in garden_items -%}
+        {%- assign slot = regions.garden.slots[forloop.index0] -%}
+        {%- include atlas-pin.html item=item slot=slot region="garden" region_name=regions.garden.name -%}
+      {%- endfor -%}
+    </nav>
+  </div>
+</section>
+
+<script defer src="{{ "/assets/atlas.js" | relative_url }}"></script>

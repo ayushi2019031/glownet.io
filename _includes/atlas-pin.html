@@ -1,0 +1,26 @@
+{%- comment -%}
+  One landmark on the atlas. Params: item, slot ([x, y]), region (key), region_name.
+  A post's own map_x / map_y front matter wins over its slot.
+{%- endcomment -%}
+{%- assign item = include.item -%}
+{%- assign x = item.map_x | default: include.slot[0] -%}
+{%- assign y = item.map_y | default: include.slot[1] -%}
+{%- if x and y -%}
+  {%- assign glyph = item.glyph | default: 'paper' -%}
+  {%- if include.region == 'garden' and glyph == 'paper' -%}{%- assign glyph = 'sprout' -%}{%- endif -%}
+  {%- assign edge = '' -%}
+  {%- if x > 720 -%}{%- assign edge = ' atlas-pin--east' -%}{%- elsif x < 170 -%}{%- assign edge = ' atlas-pin--west' -%}{%- endif -%}
+  {%- if y < 150 -%}{%- assign edge = edge | append: ' atlas-pin--north' -%}{%- endif -%}
+<a class="atlas-pin atlas-pin--{{ include.region }}{{ edge }}"
+   href="{{ item.url | relative_url }}"
+   style="left: {{ x | times: 100.0 | divided_by: 900 }}%; top: {{ y | times: 100.0 | divided_by: 560 }}%;"
+   data-x="{{ x }}" data-y="{{ y }}"
+   data-date="{{ item.date | date: '%Y-%m-%d' }}"
+   data-tags="{{ item.tags | join: '|' | downcase | escape }}">
+  <span class="atlas-pin__marker" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#g-{{ glyph }}"></use></svg></span>
+  <span class="atlas-pin__label">
+    <span class="atlas-pin__region">{{ include.region_name }}</span>
+    <span class="atlas-pin__title">{{ item.title | escape }}</span>
+  </span>
+</a>
+{%- endif -%}

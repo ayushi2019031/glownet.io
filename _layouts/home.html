@@ -40,6 +40,8 @@ layout: default
     {%- assign visible_posts = visible_posts | push: post -%}
   {%- endif -%}
 {%- endfor -%}
+{%- include atlas.html posts=visible_posts -%}
+
 {%- if visible_posts.size > 0 -%}
 <section id="explorations">
   <h2 class="section-label">{{ page.list_title | default: "Explorations and Concept Breakdowns" }}</h2>
