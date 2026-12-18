@@ -991,6 +991,138 @@ a:hover { color: var(--ink); }
   70%, 86%      { transform: translateY(0) scaleY(1); opacity: 1; }
 }
 
+// -- the crew: the cat's name, outfits, naps and chatter
+.atlas__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.atlas__wear { display: none; }
+.atlas__cat.wear-scarf .atlas__wear--scarf,
+.atlas__cat.wear-spyglass .atlas__wear--spyglass,
+.atlas__cat.wear-hat .atlas__wear--hat,
+.atlas__cat.wear-lantern .atlas__wear--lantern,
+.atlas__cat.wear-crown .atlas__wear--crown { display: inline; }
+
+.atlas__brass { fill: var(--filament); stroke: var(--ink); stroke-width: 0.7; }
+.atlas__hat { fill: var(--paper-raised); stroke: var(--ink); stroke-width: 0.8; }
+.atlas__hat-band { stroke: var(--filament); stroke-width: 1.6; }
+.atlas__hat-brim { fill: var(--ink-soft); }
+.atlas__lantern { fill: var(--filament); stroke: var(--ink); stroke-width: 0.7; }
+.atlas__lantern-handle { fill: none; stroke: var(--ink); stroke-width: 0.8; }
+.atlas__lantern-glow { fill: var(--filament); opacity: 0.25; }
+.atlas__crown { fill: var(--filament); stroke: var(--ink); stroke-width: 0.8; stroke-linejoin: round; }
+
+.atlas__cat-shut { display: none; fill: none; stroke: var(--paper); stroke-width: 0.9; stroke-linecap: round; }
+.atlas__cat-zzz {
+  display: none;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 12px;
+  fill: var(--ink-soft);
+  animation: atlas-zzz 2.4s ease-in-out infinite;
+}
+.atlas__cat.is-sleeping .atlas__cat-eye { display: none; }
+.atlas__cat.is-sleeping .atlas__cat-shut,
+.atlas__cat.is-sleeping .atlas__cat-zzz { display: inline; }
+.atlas__cat.is-sleeping .atlas__cat-body { transform: scaleY(0.88) translateY(1.5px); }
+
+.atlas__cat-hit {
+  position: absolute;
+  width: 28px; height: 28px;
+  margin: -14px 0 0 -14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+}
+.atlas__cat-hit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.atlas__bubble {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 26px));
+  width: max-content;
+  max-width: 210px;
+  padding: 6px 11px;
+  background: var(--paper-raised);
+  border: 1px solid var(--ink-soft);
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  box-shadow: 0 3px 8px rgba(65, 36, 2, 0.15);
+  pointer-events: none;
+  z-index: 4;
+}
+.atlas__bubble::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 5px); bottom: -6px;
+  width: 9px; height: 9px;
+  background: var(--paper-raised);
+  border-right: 1px solid var(--ink-soft);
+  border-bottom: 1px solid var(--ink-soft);
+  transform: rotate(45deg);
+}
+.atlas__bubble.is-east { transform: translate(-88%, calc(-100% - 26px)); }
+.atlas__bubble.is-east::after { left: calc(88% - 5px); }
+.atlas__bubble.is-west { transform: translate(-12%, calc(-100% - 26px)); }
+.atlas__bubble.is-west::after { left: calc(12% - 5px); }
+.atlas__bubble.is-below { transform: translate(-50%, 24px); }
+.atlas__bubble.is-below::after { bottom: auto; top: -6px; transform: rotate(225deg); }
+
+.atlas__crew { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.atlas__crew-name {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 50, 'WONK' 1;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.atlas__crew-rename, .atlas__crew-form button {
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--filament);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.atlas__crew-form { display: inline-flex; gap: 8px; align-items: center; }
+.atlas__crew-form[hidden] { display: none; }
+.atlas__crew-form input {
+  font: inherit;
+  font-size: 0.85rem;
+  width: 9rem;
+  padding: 2px 8px;
+  border: 1px solid var(--filament);
+  border-radius: 6px;
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+.atlas__wardrobe { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 4px; }
+.atlas__garment {
+  font: inherit;
+  font-size: 0.72rem;
+  padding: 2px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--filament);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.atlas__garment:hover:not(:disabled) { background: var(--tile); color: var(--ink); }
+.atlas__garment[aria-pressed="true"] { background: var(--filament); border-color: var(--filament); color: var(--ink); }
+.atlas__garment.is-locked { border-style: dashed; opacity: 0.55; cursor: not-allowed; }
+
+@keyframes atlas-zzz {
+  0% { opacity: 0; transform: translate(0, 2px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(4px, -6px); }
+}
+
 // -- next voyage
 .atlas__voyage { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .atlas__voyage-link {
@@ -1126,7 +1258,7 @@ a:hover { color: var(--ink); }
 
 // The map needs room; on small screens the ship's log carries the atlas.
 @media (max-width: 600px) {
-  .atlas__map, .atlas__routes { display: none !important; }
+  .atlas__map, .atlas__routes, .atlas__wardrobe { display: none !important; }
   .atlas__small-screen { display: block; color: var(--ink-soft); font-style: italic; }
   .atlas__log { justify-items: start; }
   .atlas__head { flex-direction: column; align-items: flex-start; }

@@ -18,7 +18,7 @@
   <div class="atlas__head">
     <div>
       <h1 id="atlas-title" class="atlas__title">The Glownet Atlas</h1>
-      <p class="atlas__hint">Every piece of writing is a landmark. Fog lifts from every place you read, and the land you've read becomes yours. Point at a landmark and the cat will walk you there.</p>
+      <p class="atlas__hint">Every piece of writing is a landmark. Fog lifts from every place you read, and the land you've read becomes yours. Point at a landmark and <span class="js-cat-name">Mocha</span> the cat will walk you there.</p>
     </div>
     <div class="atlas__log" id="atlas-log" aria-live="polite">
       <span class="atlas__log-rank" id="atlas-log-rank">Stowaway</span>
@@ -230,6 +230,9 @@
     </template>
     {%- endif %}
 
+    <button type="button" class="atlas__cat-hit" id="atlas-cat-hit" aria-label="Talk to the cat"></button>
+    <div class="atlas__bubble" id="atlas-bubble" role="status" hidden></div>
+
     <nav class="atlas__pins" aria-label="Map of all writing">
       {%- for item in workshop_items -%}
         {%- assign slot = regions.workshop.slots[forloop.index0] -%}
@@ -249,6 +252,17 @@
   <p class="atlas__small-screen">The map needs a bigger screen to sail, so here is the ship's log instead.</p>
 
   <div class="atlas__console">
+    <div class="atlas__crew" id="atlas-crew" hidden>
+      <span class="atlas__console-label">Cartographer</span>
+      <span class="atlas__crew-name js-cat-name">Mocha</span>
+      <button type="button" class="atlas__crew-rename" id="atlas-rename" aria-expanded="false" aria-controls="atlas-rename-form">rename</button>
+      <form class="atlas__crew-form" id="atlas-rename-form" hidden>
+        <label class="atlas__sr" for="atlas-name-input">The cat's name</label>
+        <input id="atlas-name-input" type="text" maxlength="16" autocomplete="off" spellcheck="false">
+        <button type="submit">Save</button>
+      </form>
+      <span class="atlas__wardrobe" id="atlas-wardrobe" role="group" aria-label="Wardrobe"></span>
+    </div>
     <div class="atlas__voyage" id="atlas-voyage" hidden>
       <span class="atlas__console-label">Next voyage</span>
       <a class="atlas__voyage-link" id="atlas-voyage-link" href="#"></a>

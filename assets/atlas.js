@@ -49,6 +49,15 @@
   // ------------------------------------------------------------ landmarks
 
   var explored = store('glownet:explored', []);
+  var crew = store('glownet:cat', {});
+  if (typeof crew.name !== 'string' || !crew.name.trim()) crew.name = 'Mocha';
+  if (!Array.isArray(crew.wear)) crew.wear = ['scarf'];
+  function updateNames() {
+    Array.prototype.forEach.call(document.querySelectorAll('.js-cat-name'), function (e) { e.textContent = crew.name; });
+    var hit = $('atlas-cat-hit');
+    if (hit) hit.setAttribute('aria-label', 'Talk to ' + crew.name + ' the cat');
+  }
+  updateNames();
   var pins = Array.prototype.slice.call(map.querySelectorAll('.atlas-pin'));
   if (!pins.length) return;
 
@@ -154,12 +163,12 @@
   nodes.forEach(function (n) { regionCount[n.region] = true; });
 
   var quests = [
-    { id: 'landing', name: 'First landing', hint: 'Read any landmark', done: exploredCount >= 1 },
-    { id: 'hopper', name: 'Island hopper', hint: 'Read something on every island',
+    { id: 'landing', name: 'First landing', hint: 'Read any landmark', reward: 'a spyglass', done: exploredCount >= 1 },
+    { id: 'hopper', name: 'Island hopper', hint: 'Read something on every island', reward: "a captain's hat",
       done: Object.keys(regionCount).every(function (r) { return regionsSeen[r]; }) },
-    { id: 'runner', name: 'Route runner', hint: 'Read every stop on one trade route',
+    { id: 'runner', name: 'Route runner', hint: 'Read every stop on one trade route', reward: 'a lantern',
       done: routes.some(function (r) { return r.nodes.every(function (n) { return n.explored; }); }) },
-    { id: 'cartographer', name: 'Cartographer', hint: 'Lift the fog from the whole map', done: exploredCount >= total }
+    { id: 'cartographer', name: 'Cartographer', hint: 'Lift the fog from the whole map', reward: 'a crown', done: exploredCount >= total }
   ];
 
   var questList = $('atlas-quests');
@@ -172,14 +181,15 @@
     li.innerHTML = '<span class="atlas__quest-seal" aria-hidden="true"></span><span class="atlas__quest-name"></span>' +
       '<span class="atlas__quest-hint"></span>';
     li.querySelector('.atlas__quest-name').textContent = q.name;
-    li.querySelector('.atlas__quest-hint').textContent = q.done ? 'complete' : q.hint;
+    li.querySelector('.atlas__quest-hint').textContent = q.done ? 'complete · ' + q.reward + ' found' : q.hint + ' · wins ' + q.reward;
     questList.appendChild(li);
     if (q.done && seenBadges.indexOf(q.id) === -1) { fresh.push(q); seenBadges.push(q.id); }
   });
   if (fresh.length) {
     save('glownet:quests', seenBadges);
     var toast = $('atlas-toast');
-    toast.textContent = 'Quest complete: ' + fresh.map(function (q) { return q.name; }).join(' · ');
+    toast.textContent = 'Quest complete: ' + fresh.map(function (q) { return q.name; }).join(' · ') +
+      ' — ' + crew.name + ' found ' + fresh.map(function (q) { return q.reward; }).join(' and ') + '!';
     toast.hidden = false;
     setTimeout(function () { toast.classList.add('is-shown'); }, 600);
     setTimeout(function () { toast.classList.remove('is-shown'); }, 5200);
@@ -242,30 +252,86 @@
   var paws = $('atlas-paws');
   var COMPASS = { x: 42, y: 44 };
   var SPEED = 75; // map units per second
-  var SIT = { x: 15, y: 3 }; // the cat sits beside a pin, not on it
+  var SIT = { x: 20, y: 4 }; // the cat sits beside a pin, not on it
 
   var cat = (function () {
     var g = $('atlas-cat');
     var flip = el('g', {}, g); // faces left/right
     var body = el('g', { 'class': 'atlas__cat-body' }, flip); // bobs while walking
-    var k = 1.25;
+    var k = 1.8;
     function s(n) { return (n * k).toFixed(2); }
     el('path', { d: 'M' + s(7) + ' ' + s(3) + ' Q' + s(13) + ' ' + s(3) + ' ' + s(12) + ' ' + s(-3), 'class': 'atlas__cat-tail' }, body);
     el('path', { d: 'M' + s(-6) + ' ' + s(-4) + ' L' + s(-3) + ' ' + s(-9) + ' L' + s(-1) + ' ' + s(-3) + ' Z', 'class': 'atlas__cat-fur' }, body);
     el('path', { d: 'M' + s(6) + ' ' + s(-4) + ' L' + s(3) + ' ' + s(-9) + ' L' + s(1) + ' ' + s(-3) + ' Z', 'class': 'atlas__cat-fur' }, body);
     el('ellipse', { cx: 0, cy: s(1), rx: s(7.5), ry: s(6), 'class': 'atlas__cat-fur' }, body);
-    el('path', { d: 'M' + s(-6) + ' ' + s(4.5) + ' Q0 ' + s(7.5) + ' ' + s(6) + ' ' + s(4.5), 'class': 'atlas__cat-scarf' }, body);
     el('circle', { cx: s(-2.6), cy: s(0.5), r: 1.1, 'class': 'atlas__cat-eye' }, body);
     el('circle', { cx: s(2.6), cy: s(0.5), r: 1.1, 'class': 'atlas__cat-eye' }, body);
+    el('path', { d: 'M' + s(-3.8) + ' ' + s(0.8) + ' h' + s(2.4) + ' M' + s(1.4) + ' ' + s(0.8) + ' h' + s(2.4), 'class': 'atlas__cat-shut' }, body);
+
+    // The wardrobe. Each piece is a few plain shapes; CSS shows what is worn.
+    function wear(id) { return el('g', { 'class': 'atlas__wear atlas__wear--' + id }, body); }
+    el('path', { d: 'M' + s(-6) + ' ' + s(4.5) + ' Q0 ' + s(7.5) + ' ' + s(6) + ' ' + s(4.5), 'class': 'atlas__cat-scarf' }, wear('scarf'));
+    var spy = wear('spyglass');
+    el('rect', { x: s(-15), y: s(-0.5), width: s(8), height: s(2.6), rx: 0.8, transform: 'rotate(-18 ' + s(-7) + ' 0)', 'class': 'atlas__brass' }, spy);
+    el('rect', { x: s(-16.5), y: s(-1), width: s(2), height: s(3.6), rx: 0.6, transform: 'rotate(-18 ' + s(-7) + ' 0)', 'class': 'atlas__brass' }, spy);
+    var hat = wear('hat');
+    el('path', { d: 'M' + s(-5) + ' ' + s(-5.5) + ' Q0 ' + s(-12.5) + ' ' + s(5) + ' ' + s(-5.5) + ' Z', 'class': 'atlas__hat' }, hat);
+    el('path', { d: 'M' + s(-4.6) + ' ' + s(-7) + ' H' + s(4.6), 'class': 'atlas__hat-band' }, hat);
+    el('ellipse', { cx: 0, cy: s(-5.4), rx: s(7.5), ry: s(1.3), 'class': 'atlas__hat-brim' }, hat);
+    var lantern = wear('lantern');
+    el('circle', { cx: s(-12), cy: s(4), r: s(5.5), 'class': 'atlas__lantern-glow' }, lantern);
+    el('path', { d: 'M' + s(-14) + ' ' + s(1.5) + ' Q' + s(-12) + ' ' + s(-1.5) + ' ' + s(-10) + ' ' + s(1.5), 'class': 'atlas__lantern-handle' }, lantern);
+    el('rect', { x: s(-14), y: s(1.5), width: s(4), height: s(5), rx: 1, 'class': 'atlas__lantern' }, lantern);
+    el('path', { d: 'M' + s(-5) + ' ' + s(-5.5) + ' L' + s(-5.6) + ' ' + s(-11.5) + ' L' + s(-2.6) + ' ' + s(-8.4) + ' L0 ' + s(-12.6) +
+      ' L' + s(2.6) + ' ' + s(-8.4) + ' L' + s(5.6) + ' ' + s(-11.5) + ' L' + s(5) + ' ' + s(-5.5) + ' Z', 'class': 'atlas__crown' }, wear('crown'));
+
+    var zzz = el('text', { x: 13, y: -20, 'class': 'atlas__cat-zzz' }, g);
+    zzz.textContent = 'z z';
+    var hitEl = $('atlas-cat-hit'), bubble = $('atlas-bubble'), bubbleTimer = null;
 
     var at = newest, pos = { x: newest.x + SIT.x, y: newest.y + SIT.y };
     var facing = -1, walkId = 0, idleTimer = null, sinceStep = 0, stepSide = 1;
+    var NAP_AFTER = 45000, lastActive = Date.now(), sleeping = false;
 
     function render() {
       g.setAttribute('transform', 'translate(' + pos.x.toFixed(1) + ' ' + pos.y.toFixed(1) + ')');
       flip.setAttribute('transform', 'scale(' + facing + ' 1)');
       var ang = Math.atan2(pos.x - COMPASS.x, -(pos.y - COMPASS.y)) * 180 / Math.PI;
       needle.setAttribute('transform', 'rotate(' + ang.toFixed(1) + ')');
+      var left = (pos.x / 9).toFixed(2) + '%', top = (pos.y / 5.6).toFixed(2) + '%';
+      hitEl.style.left = left; hitEl.style.top = top;
+      if (!bubble.hidden) placeBubble();
+    }
+
+    function placeBubble() {
+      bubble.style.left = (pos.x / 9).toFixed(2) + '%';
+      bubble.style.top = (pos.y / 5.6).toFixed(2) + '%';
+      bubble.classList.toggle('is-east', pos.x > 740);
+      bubble.classList.toggle('is-west', pos.x < 160);
+      bubble.classList.toggle('is-below', pos.y < 110);
+    }
+
+    function say(text, ms) {
+      clearTimeout(bubbleTimer);
+      bubble.textContent = text;
+      bubble.hidden = false;
+      placeBubble();
+      bubbleTimer = setTimeout(function () { bubble.hidden = true; }, ms || 3600);
+    }
+
+    // Naps: after a while with nobody around the cat curls up, and nothing
+    // runs until the reader comes back.
+    function nap() {
+      sleeping = true;
+      clearTimeout(idleTimer);
+      g.classList.add('is-sleeping');
+    }
+    function wake() {
+      lastActive = Date.now();
+      if (!sleeping) return;
+      sleeping = false;
+      g.classList.remove('is-sleeping');
+      idle(0);
     }
 
     function pawPrint(dx, dy) {
@@ -294,6 +360,7 @@
     }
 
     function goTo(target, byReader) {
+      if (byReader) wake();
       clearTimeout(idleTimer);
       if (reduceMotion) { at = target; pos = { x: target.x + SIT.x, y: target.y + SIT.y }; render(); return; }
       if (at === target && !g.classList.contains('is-walking')) { idle(byReader ? 7000 : 0); return; }
@@ -317,6 +384,7 @@
         if (t < 1) { requestAnimationFrame(frame); return; }
         at = target;
         g.classList.remove('is-walking');
+        if (!byReader && !target.explored && Math.random() < 0.3) say('Ooh, uncharted!', 2400);
         idle(byReader ? 7000 : 0);
       }
       requestAnimationFrame(frame);
@@ -327,6 +395,7 @@
     function idle(extra) {
       clearTimeout(idleTimer);
       idleTimer = setTimeout(function () {
+        if (Date.now() - lastActive > NAP_AFTER) { nap(); return; }
         if (isPaused() || !at) { idle(0); return; }
         var options = at.neighbours.length ? at.neighbours : nodes.filter(function (n) { return n !== at && n.region === at.region; });
         if (!options.length) options = nodes.filter(function (n) { return n !== at; });
@@ -336,9 +405,19 @@
       }, 2600 + Math.random() * 2600 + extra);
     }
 
+    function dress(list) {
+      ['scarf', 'spyglass', 'hat', 'lantern', 'crown'].forEach(function (id) {
+        g.classList.toggle('wear-' + id, list.indexOf(id) !== -1);
+      });
+    }
+
+    map.addEventListener('pointermove', wake, { passive: true });
+    map.addEventListener('focusin', wake);
+
+    dress(crew.wear);
     render();
     if (!reduceMotion) idle(800);
-    return { goTo: goTo };
+    return { goTo: goTo, say: say, wake: wake, dress: dress, isSleeping: function () { return sleeping; } };
   })();
 
   // ------------------------------------------------------------ ship's log
@@ -379,8 +458,9 @@
   if (next) {
     voyageLink.href = next.el.href;
     voyageLink.textContent = next.el.querySelector('.atlas-pin__title').textContent + ' →';
-    voyageWhy.textContent = frontier.length ? 'it borders land you have claimed'
-      : exploredCount ? 'uncharted waters' : 'the newest landmark: a good place to land';
+    voyageWhy.innerHTML = '<span class="js-cat-name"></span> suggests it: ' + (frontier.length ? 'it borders land you have claimed'
+      : exploredCount ? 'uncharted waters' : 'the newest landmark, a good place to land');
+    updateNames();
     pointsAt(voyageLink, next);
   } else {
     voyageLink.removeAttribute('href');
@@ -416,4 +496,90 @@
     document.addEventListener('click', function (e) { if (!note.hidden && !note.contains(e.target)) closeNote(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !note.hidden) { closeNote(); bottle.focus(); } });
   }
+  // ------------------------------------------------------------ the crew: name, chatter, wardrobe
+
+  var chatter = 0;
+  $('atlas-cat-hit').addEventListener('click', function () {
+    if (cat.isSleeping()) { cat.wake(); cat.say('Mrrp? Oh! I was dreaming of coffee.'); return; }
+    var nextTitle = next && next.el.querySelector('.atlas-pin__title').textContent;
+    var lines = [
+      'Mrrp! I\'m ' + crew.name + ', your cartographer.',
+      nextTitle ? 'Still foggy over “' + nextTitle + '”. Shall we?' : 'We\'ve charted it all. I\'m very proud of us.',
+      'Pick a trade route below and I\'ll walk it with you.',
+      'Something is floating out at sea… a bottle?',
+      'Every piece you read is land we keep.',
+      'I smell coffee… wrong map.'
+    ];
+    cat.say(lines[chatter % lines.length]);
+    chatter++;
+  });
+
+  var WARDROBE = [
+    { id: 'scarf', label: 'Scarf', quest: null },
+    { id: 'spyglass', label: 'Spyglass', quest: 'landing' },
+    { id: 'hat', label: 'Captain\'s hat', quest: 'hopper' },
+    { id: 'lantern', label: 'Lantern', quest: 'runner' },
+    { id: 'crown', label: 'Crown', quest: 'cartographer' }
+  ];
+  var questById = {};
+  quests.forEach(function (q) { questById[q.id] = q; });
+  var unlocked = function (item) { return !item.quest || questById[item.quest].done; };
+  crew.wear = crew.wear.filter(function (id) {
+    return WARDROBE.some(function (item) { return item.id === id && unlocked(item); });
+  });
+  cat.dress(crew.wear);
+
+  var wardrobe = $('atlas-wardrobe');
+  WARDROBE.forEach(function (item) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'atlas__garment';
+    b.textContent = item.label;
+    if (unlocked(item)) {
+      b.setAttribute('aria-pressed', crew.wear.indexOf(item.id) !== -1 ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        var on = crew.wear.indexOf(item.id) === -1;
+        crew.wear = crew.wear.filter(function (id) {
+          // one thing on the head at a time
+          return id !== item.id && !(on && (item.id === 'hat' || item.id === 'crown') && (id === 'hat' || id === 'crown'));
+        });
+        if (on) crew.wear.push(item.id);
+        save('glownet:cat', crew);
+        cat.dress(crew.wear);
+        Array.prototype.forEach.call(wardrobe.children, function (c, i) {
+          if (c.hasAttribute('aria-pressed')) c.setAttribute('aria-pressed', crew.wear.indexOf(WARDROBE[i].id) !== -1 ? 'true' : 'false');
+        });
+        if (on) cat.say(item.id === 'crown' ? 'Bow before the Cartographer.' : 'How do I look?', 2200);
+      });
+    } else {
+      b.disabled = true;
+      b.classList.add('is-locked');
+      b.title = 'Complete the “' + questById[item.quest].name + '” quest to unlock';
+      b.setAttribute('aria-label', item.label + ' (locked: complete the ' + questById[item.quest].name + ' quest)');
+    }
+    wardrobe.appendChild(b);
+  });
+
+  var renameBtn = $('atlas-rename'), form = $('atlas-rename-form'), input = $('atlas-name-input');
+  function closeRename() { form.hidden = true; renameBtn.hidden = false; renameBtn.setAttribute('aria-expanded', 'false'); }
+  renameBtn.addEventListener('click', function () {
+    form.hidden = false;
+    renameBtn.hidden = true;
+    renameBtn.setAttribute('aria-expanded', 'true');
+    input.value = crew.name;
+    input.focus();
+    input.select();
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = input.value.replace(/\s+/g, ' ').trim().slice(0, 16);
+    crew.name = name || 'Mocha';
+    save('glownet:cat', crew);
+    updateNames();
+    closeRename();
+    renameBtn.focus();
+    cat.say(crew.name + '? I love it.', 2600);
+  });
+  input.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeRename(); renameBtn.focus(); } });
+  $('atlas-crew').hidden = false;
 })();
