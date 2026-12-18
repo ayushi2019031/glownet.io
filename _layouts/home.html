@@ -40,6 +40,12 @@ layout: default
     {%- assign visible_posts = visible_posts | push: post -%}
   {%- endif -%}
 {%- endfor -%}
+<a class="atlas-teaser" href="{{ "/atlas/" | relative_url }}">
+  <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#g-compass"></use></svg>
+  <span><b>Explore the Glownet Atlas</b> — every piece of writing as a landmark on a hand-drawn map. Lift the fog as you read.</span>
+  <span class="atlas-teaser__arrow" aria-hidden="true">→</span>
+</a>
+
 {%- if visible_posts.size > 0 -%}
 <section id="explorations">
   <h2 class="section-label">{{ page.list_title | default: "Explorations and Concept Breakdowns" }}</h2>

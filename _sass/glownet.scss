@@ -13,6 +13,9 @@
   --tile:         #FAC775;
   --ember:        #F5C4B3;
   --ember-ink:    #4A1B0C;
+  --sea:          #F1DAB2;
+  --sage:         #D8DCAE;
+  --fog:          #DCD3C6;
 
   --measure: 68ch;
   --column: min(46rem, 100% - 3rem);
@@ -33,6 +36,9 @@
     --tile:         #5A3608;
     --ember:        #4A1B0C;
     --ember-ink:    #F5C4B3;
+    --sea:          #170D02;
+    --sage:         #3C3F1F;
+    --fog:          #5B4B3A;
   }
 }
 
@@ -110,6 +116,11 @@ a:hover { color: var(--ink); }
 
 .masthead__nav { display: flex; gap: 16px; font-size: 0.85rem; }
 .masthead__nav a { color: var(--ink-soft); text-decoration: none; padding-bottom: 2px; }
+
+@media (max-width: 480px) {
+  .masthead { flex-wrap: wrap; row-gap: 0.5rem; }
+  .masthead__nav { gap: 12px; }
+}
 .masthead__nav a:hover,
 .masthead__nav a[aria-current='page'] { border-bottom: 1.5px solid var(--filament); color: var(--ink); }
 
@@ -546,6 +557,936 @@ a:hover { color: var(--ink); }
   opacity: 0.85;
 }
 .notebook p { margin: 0; }
+
+// ---------------------------------------------------------------- atlas (map game)
+// Two stacked SVGs: .atlas__terrain is static (all filters live there, painted
+// once); .atlas__live holds what moves and uses no filters. Animations pause
+// via .is-paused when the map is off screen (see assets/atlas.js).
+
+.atlas {
+  // break out of the page column: the map gets the full width it can use
+  --atlas-w: min(66rem, 100vw - 2rem);
+  width: var(--atlas-w);
+  margin: 2.25rem 0 1rem calc((100% - var(--atlas-w)) / 2);
+}
+
+.atlas__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.atlas__title {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 40, 'WONK' 1;
+  font-size: clamp(1.6rem, 4vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0 0 0.35rem;
+}
+
+.atlas__small-screen { display: none; }
+
+// signpost on the home page
+.atlas-teaser {
+  width: var(--column-wide);
+  margin: 0 auto 2.25rem;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0.9rem 1.1rem;
+  border: 1px dashed var(--filament);
+  border-radius: 12px;
+  background: var(--paper-raised);
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.atlas-teaser svg { width: 34px; height: 34px; flex-shrink: 0; transition: transform 400ms ease; }
+.atlas-teaser b { color: var(--ink); font-weight: 600; }
+.atlas-teaser__arrow { margin-left: auto; color: var(--ink); font-size: 1.1rem; transition: transform 150ms ease; }
+.atlas-teaser:hover { background: var(--tile); border-color: var(--ink-soft); color: var(--ink); }
+.atlas-teaser:hover svg { transform: rotate(35deg); }
+.atlas-teaser:hover .atlas-teaser__arrow { transform: translateX(3px); }
+
+.atlas__hint { font-size: 0.9rem; color: var(--ink-soft); margin: 0; max-width: 52ch; }
+
+// explorer's log: rank, count, one dot per landmark
+.atlas__log {
+  flex-shrink: 0;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.atlas__log b { color: var(--ink); font-weight: 600; }
+.atlas__log-rank {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 30, 'WONK' 1;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.atlas__log-dots { display: flex; gap: 4px; margin-top: 3px; }
+.atlas__log-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-soft);
+  opacity: 0.55;
+}
+.atlas__log-dot.is-on { background: var(--filament); border-color: var(--filament); opacity: 1; }
+
+.atlas__map {
+  position: relative;
+  aspect-ratio: 900 / 560;
+  border-radius: 10px;
+  overflow: hidden;
+  contain: layout paint;
+  box-shadow: 0 4px 14px rgba(65, 36, 2, 0.12);
+}
+
+.atlas__terrain, .atlas__live { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.atlas__live { pointer-events: none; }
+
+// -- static terrain
+.atlas__sea { fill: var(--sea); }
+.atlas__graticule { fill: none; stroke: var(--ink-soft); stroke-width: 0.5; stroke-opacity: 0.18; stroke-dasharray: 2 4; }
+.atlas__waves path { fill: none; stroke: var(--ink-soft); stroke-width: 1.1; stroke-opacity: 0.45; stroke-linecap: round; }
+
+.atlas__shallows use { fill: none; stroke: var(--paper-raised); stroke-width: 16; stroke-opacity: 0.5; stroke-linejoin: round; }
+
+.atlas__land-fill { stroke: none; }
+.atlas__land--workshop { --land: var(--paper-raised); }
+.atlas__land--papers   { --land: var(--paper); }
+.atlas__land--garden   { --land: var(--sage); }
+.atlas__land-fill, .atlas__contour-gap { fill: var(--land); }
+.atlas__contour-line { fill: none; stroke: var(--ink-soft); stroke-opacity: 0.35; }
+.atlas__contour-gap { stroke: var(--land); }
+.atlas__coast { fill: none; stroke: var(--ink-soft); stroke-width: 1.5; stroke-linejoin: round; }
+
+.atlas__scenery path { fill: none; stroke: var(--ink-soft); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: 0.7; }
+.atlas__trees circle { fill: var(--ink-soft); fill-opacity: 0.35; }
+
+.atlas__rock { fill: var(--ink-soft); fill-opacity: 0.5; }
+.atlas__tower { fill: var(--paper-raised); stroke: var(--ink-soft); stroke-width: 1; }
+.atlas__tower-band { stroke: var(--ember-ink); stroke-width: 3; opacity: 0.6; }
+.atlas__lamp-room { fill: var(--ink); }
+.atlas__lamp { fill: var(--filament); }
+
+.atlas__compass-ring { fill: var(--paper-raised); stroke: var(--ink-soft); stroke-width: 1; stroke-opacity: 0.7; }
+.atlas__compass-ring--inner { fill: none; stroke-dasharray: 1 2.5; }
+.atlas__compass-cross { fill: var(--ink-soft); fill-opacity: 0.35; }
+.atlas__compass-n { font-family: var(--display); font-size: 10px; fill: var(--ink-soft); text-anchor: middle; }
+
+.atlas__region-name {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 15px;
+  fill: var(--ink);
+  text-anchor: middle;
+  letter-spacing: 0.02em;
+}
+.atlas__region-note {
+  font-family: var(--body);
+  font-size: 9.5px;
+  fill: var(--ink-soft);
+  text-anchor: middle;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.atlas__scale path { stroke: var(--ink-soft); stroke-width: 1; fill: none; }
+.atlas__scale rect { fill: var(--ink-soft); }
+.atlas__scale text { font-family: var(--body); font-size: 9px; fill: var(--ink-soft); }
+
+.atlas__grain { opacity: 0.14; pointer-events: none; }
+
+.atlas__neat { fill: none; stroke: var(--ink-soft); stroke-width: 1; }
+.atlas__neat--stripe { stroke-width: 4; stroke-dasharray: 22 22; stroke-opacity: 0.55; }
+
+// -- live layer
+.atlas__stars { display: none; }
+.atlas__stars circle { fill: var(--filament); animation: atlas-twinkle 4s ease-in-out infinite; }
+.atlas__stars circle:nth-child(3n) { animation-delay: -1.3s; }
+.atlas__stars circle:nth-child(3n + 1) { animation-delay: -2.6s; }
+
+.atlas__beam {
+  transform-origin: 515px 111px;
+  animation: atlas-sweep 12s linear infinite;
+  opacity: 0.28;
+}
+
+.atlas__fog-puff { animation: atlas-drift 9s ease-in-out infinite alternate; }
+
+.atlas__trail {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.3;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+  stroke-opacity: 0.5;
+}
+.atlas__map.is-focusing .atlas__trail,
+.atlas__map.is-routing .atlas__trail { stroke-opacity: 0.12; }
+.atlas__map.is-focusing .atlas__trail.is-lit { stroke: var(--filament); stroke-opacity: 1; stroke-width: 2.4; }
+.atlas__map.is-routing .atlas__trail.is-route {
+  stroke: var(--ember-ink);
+  stroke-opacity: 0.9;
+  stroke-width: 2.2;
+  stroke-dasharray: 6 6;
+  animation: atlas-march 1.2s linear infinite;
+}
+
+.atlas__paw { fill: var(--ink-soft); animation: atlas-fade 2.6s ease-in forwards; }
+
+.atlas__whale { animation: atlas-surface 14s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.atlas__whale-back { fill: var(--ink-soft); }
+.atlas__whale-spout { fill: none; stroke: var(--ink-soft); stroke-width: 1.2; stroke-linecap: round; }
+.atlas__whale-ripple { fill: none; stroke: var(--ink-soft); stroke-width: 1; stroke-opacity: 0.5; }
+
+.atlas__boat-hull { fill: var(--ink-soft); }
+.atlas__boat-sail { fill: var(--paper-raised); stroke: var(--ink-soft); stroke-width: 1; }
+
+.atlas__compass-needle { fill: var(--ink-soft); }
+.atlas__compass-north { fill: var(--filament); }
+.atlas__compass-pivot { fill: var(--ink); }
+
+.atlas__cat-fur { fill: var(--ink); }
+.atlas__cat-shadow { fill: var(--ink); opacity: 0.14; }
+.atlas__cat-tail { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.atlas__cat-eye { fill: var(--paper); }
+.atlas__cat-scarf { fill: none; stroke: var(--filament); stroke-width: 2.6; stroke-linecap: round; }
+.atlas__cat.is-walking .atlas__cat-body { animation: atlas-trot 0.32s ease-in-out infinite alternate; }
+
+.atlas__map.is-paused * { animation-play-state: paused !important; }
+
+// -- pins: anchored at the tip of the teardrop
+.atlas__pins { position: absolute; inset: 0; margin: 0; }
+
+.atlas-pin {
+  position: absolute;
+  width: 0; height: 0;
+  text-decoration: none;
+  z-index: 1;
+}
+.atlas-pin:hover, .atlas-pin:focus-visible, .atlas-pin.is-active { z-index: 3; }
+.atlas-pin:focus-visible { outline: none; }
+
+.atlas-pin__marker {
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 32px; height: 32px;
+  transform: translate(-50%, -2px) rotate(-45deg);
+  margin-bottom: 4px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--tile);
+  border: 2px solid var(--paper-raised);
+  box-shadow: 0 2px 4px rgba(65, 36, 2, 0.25);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 150ms ease, background 150ms ease, opacity 150ms ease;
+}
+.atlas-pin__marker svg { width: 19px; height: 19px; transform: rotate(45deg); }
+
+.atlas-pin--papers .atlas-pin__marker { background: var(--ember); }
+.atlas-pin--garden .atlas-pin__marker { background: var(--paper-raised); border-color: var(--sage); }
+
+.atlas-pin:hover .atlas-pin__marker,
+.atlas-pin:focus-visible .atlas-pin__marker,
+.atlas-pin.is-active .atlas-pin__marker {
+  background: var(--filament);
+  transform: translate(-50%, -2px) rotate(-45deg) scale(1.18);
+}
+.atlas-pin:focus-visible .atlas-pin__marker { outline: 2px solid var(--ink); outline-offset: 2px; }
+.atlas-pin.is-linked .atlas-pin__marker,
+.atlas-pin.is-on-route .atlas-pin__marker { background: var(--filament); }
+.atlas__map.is-focusing .atlas-pin:not(.is-active):not(.is-linked) .atlas-pin__marker,
+.atlas__map.is-routing:not(.is-focusing) .atlas-pin:not(.is-on-route) .atlas-pin__marker { opacity: 0.4; }
+
+// explored landmarks fly a small pennant
+.atlas-pin.is-explored::before {
+  content: "";
+  position: absolute;
+  left: 9px; bottom: 26px;
+  width: 11px; height: 8px;
+  background: var(--ember-ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  box-shadow: -1.5px 0 0 0 var(--ink);
+  pointer-events: none;
+}
+
+// "new" flag on the latest piece
+.atlas-pin--newest::after {
+  content: "new";
+  position: absolute;
+  right: 12px; bottom: 30px;
+  font-family: var(--body);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--filament);
+  padding: 0 6px;
+  border-radius: 3px 3px 0 3px;
+  pointer-events: none;
+}
+
+// expedition card: above the pin by default, flipped near the map's edges
+.atlas-pin__label {
+  position: absolute;
+  left: 0; bottom: 46px;
+  transform: translateX(-50%) translateY(4px);
+  width: 240px;
+  padding: 9px 12px 10px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(65, 36, 2, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+.atlas-pin__region, .atlas-pin__meta {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.atlas-pin__meta { margin-top: 6px; letter-spacing: 0.06em; }
+.atlas-pin__title {
+  display: block;
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 30, 'WONK' 1;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+.atlas-pin__dek { display: block; font-size: 0.75rem; line-height: 1.45; margin-top: 4px; opacity: 0.85; }
+
+.atlas-pin:hover .atlas-pin__label,
+.atlas-pin:focus-visible .atlas-pin__label,
+.atlas-pin.is-active .atlas-pin__label { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.atlas-pin--east .atlas-pin__label { transform: translateX(-88%) translateY(4px); }
+.atlas-pin--east:hover .atlas-pin__label,
+.atlas-pin--east:focus-visible .atlas-pin__label,
+.atlas-pin--east.is-active .atlas-pin__label { transform: translateX(-88%) translateY(0); }
+.atlas-pin--west .atlas-pin__label { transform: translateX(-12%) translateY(4px); }
+.atlas-pin--west:hover .atlas-pin__label,
+.atlas-pin--west:focus-visible .atlas-pin__label,
+.atlas-pin--west.is-active .atlas-pin__label { transform: translateX(-12%) translateY(0); }
+.atlas-pin--north .atlas-pin__label { bottom: auto; top: 10px; }
+
+// quest toast
+.atlas__toast {
+  position: absolute;
+  left: 50%; top: 16px;
+  transform: translate(-50%, -12px);
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: var(--filament);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 500;
+  box-shadow: 0 3px 10px rgba(65, 36, 2, 0.2);
+  opacity: 0;
+  z-index: 5;
+  transition: opacity 300ms ease, transform 300ms ease;
+  pointer-events: none;
+}
+.atlas__toast.is-shown { opacity: 1; transform: translate(-50%, 0); }
+
+// -- console under the map: trade routes and quests
+.atlas__console { display: grid; gap: 0.7rem; margin-top: 0.9rem; }
+
+.atlas__console-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-right: 4px;
+  list-style: none;
+}
+
+.atlas__routes, .atlas__quests {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+
+.atlas__route {
+  font: inherit;
+  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px 3px 10px;
+  border-radius: 20px;
+  border: 1px dashed var(--ink-soft);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.atlas__route small {
+  font-size: 0.68rem;
+  background: var(--ember);
+  color: var(--ember-ink);
+  border-radius: 10px;
+  padding: 0 6px;
+}
+.atlas__route:hover { background: var(--tile); color: var(--ink); }
+.atlas__route[aria-pressed="true"] { background: var(--ember-ink); color: var(--paper); border-style: solid; border-color: var(--ember-ink); }
+
+.atlas__quest {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 20px;
+  border: 1px solid var(--ember);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  max-width: none;
+}
+.atlas__quest-seal {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--ink-soft);
+  opacity: 0.5;
+}
+.atlas__quest-name { color: var(--ink); font-weight: 500; }
+.atlas__quest-hint { opacity: 0.75; }
+.atlas__quest.is-done { background: var(--tile); border-color: var(--filament); }
+.atlas__quest.is-done .atlas__quest-seal {
+  opacity: 1;
+  border: 0;
+  background: var(--ember-ink) radial-gradient(circle, var(--filament) 0 3px, transparent 3.5px);
+}
+
+// -- night: the beam brightens, stars come out
+@media (prefers-color-scheme: dark) {
+  .atlas__stars { display: inline; }
+  .atlas__beam { opacity: 0.45; }
+  .atlas__grain { opacity: 0.25; }
+}
+
+@keyframes atlas-sweep   { to { transform: rotate(360deg); } }
+@keyframes atlas-twinkle { 50% { opacity: 0.25; } }
+@keyframes atlas-drift   { to { transform: translate(6px, -3px); } }
+@keyframes atlas-march   { to { stroke-dashoffset: -12; } }
+@keyframes atlas-fade    { from { opacity: 0.7; } to { opacity: 0; } }
+@keyframes atlas-trot    { to { transform: translateY(-1.5px); } }
+@keyframes atlas-surface {
+  0%, 62%, 100% { transform: translateY(14px) scaleY(0.2); opacity: 0; }
+  70%, 86%      { transform: translateY(0) scaleY(1); opacity: 1; }
+}
+
+// -- the crew: the cat's name, outfits, naps and chatter
+.atlas__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.atlas__wear { display: none; }
+.atlas__cat.wear-scarf .atlas__wear--scarf,
+.atlas__cat.wear-sunglasses .atlas__wear--sunglasses,
+.atlas__cat.wear-hat .atlas__wear--hat,
+.atlas__cat.wear-lantern .atlas__wear--lantern,
+.atlas__cat.wear-crown .atlas__wear--crown { display: inline; }
+
+.atlas__shades-lens { fill: var(--ink); stroke: var(--filament); stroke-width: 0.9; }
+.atlas__shades-arm { stroke: var(--filament); stroke-width: 0.9; }
+.atlas__shades-glint { stroke: var(--paper); stroke-width: 0.7; stroke-linecap: round; opacity: 0.85; }
+.atlas__hat { fill: var(--paper-raised); stroke: var(--ink); stroke-width: 0.8; }
+.atlas__hat-band { stroke: var(--filament); stroke-width: 1.6; }
+.atlas__hat-brim { fill: var(--ink-soft); }
+.atlas__lantern { fill: var(--filament); stroke: var(--ink); stroke-width: 0.7; }
+.atlas__lantern-handle { fill: none; stroke: var(--ink); stroke-width: 0.8; }
+.atlas__lantern-glow { fill: var(--filament); opacity: 0.25; }
+.atlas__crown { fill: var(--filament); stroke: var(--ink); stroke-width: 0.8; stroke-linejoin: round; }
+
+.atlas__cat-shut { display: none; fill: none; stroke: var(--paper); stroke-width: 1; stroke-linecap: round; }
+.atlas__cat-zzz {
+  display: none;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 12px;
+  fill: var(--ink-soft);
+  animation: atlas-zzz 2.4s ease-in-out infinite;
+}
+.atlas__cat.is-sleeping .atlas__cat-eye { display: none; }
+.atlas__cat.is-sleeping .atlas__cat-shut,
+.atlas__cat.is-sleeping .atlas__cat-zzz { display: inline; }
+.atlas__cat.is-sleeping .atlas__cat-body { transform: scaleY(0.88) translateY(1.5px); }
+
+.atlas__cat-hit {
+  position: absolute;
+  width: 28px; height: 28px;
+  margin: -14px 0 0 -14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  z-index: 1; // pins come later in the page, so they win where the two overlap
+}
+.atlas__cat-hit:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.atlas__bubble {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 26px));
+  width: max-content;
+  max-width: 210px;
+  padding: 6px 11px;
+  background: var(--paper-raised);
+  border: 1px solid var(--ink-soft);
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  box-shadow: 0 3px 8px rgba(65, 36, 2, 0.15);
+  pointer-events: none;
+  z-index: 4;
+}
+.atlas__bubble::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 5px); bottom: -6px;
+  width: 9px; height: 9px;
+  background: var(--paper-raised);
+  border-right: 1px solid var(--ink-soft);
+  border-bottom: 1px solid var(--ink-soft);
+  transform: rotate(45deg);
+}
+.atlas__bubble.is-east { transform: translate(-88%, calc(-100% - 26px)); }
+.atlas__bubble.is-east::after { left: calc(88% - 5px); }
+.atlas__bubble.is-west { transform: translate(-12%, calc(-100% - 26px)); }
+.atlas__bubble.is-west::after { left: calc(12% - 5px); }
+.atlas__bubble.is-below { transform: translate(-50%, 24px); }
+.atlas__bubble.is-below::after { bottom: auto; top: -6px; transform: rotate(225deg); }
+
+// the dressing room: a big portrait of the cat beside its name and wardrobe
+.atlas__crew {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.7rem 1.2rem 0.7rem 0.7rem;
+  margin-bottom: 0.3rem;
+  border: 1px solid var(--filament);
+  border-radius: 14px;
+  background: var(--paper-raised);
+}
+.atlas__crew[hidden] { display: none; }
+.atlas__crew-info { display: grid; gap: 6px; min-width: 0; }
+.atlas__crew-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.atlas__crew-tip { font-size: 0.75rem; color: var(--ink-soft); margin: 0; opacity: 0.85; }
+
+.atlas__portrait {
+  flex-shrink: 0;
+  width: 168px; height: 122px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 72%, var(--tile) 0 38%, transparent 70%), var(--sea);
+  cursor: pointer;
+}
+.atlas__portrait svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.atlas__portrait:hover { background: radial-gradient(ellipse at 50% 72%, var(--filament) 0 34%, transparent 70%), var(--sea); }
+.atlas__portrait:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.atlas__portrait .atlas__cat-eyes { animation: atlas-blink 5.5s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.atlas__portrait .atlas__cat-tail { animation: atlas-sway 2.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 0% 100%; }
+.atlas__portrait.is-hopping .atlas__cat-body { animation: atlas-hop 420ms ease-out; }
+.atlas__portrait .atlas__cat-shadow { opacity: 0.18; }
+
+@keyframes atlas-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes atlas-sway  { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+@keyframes atlas-hop   { 40% { transform: translateY(-5px); } 70% { transform: translateY(0.5px); } }
+
+@media (max-width: 600px) {
+  .atlas__crew { flex-direction: column; align-items: flex-start; padding: 0.8rem; }
+  .atlas__portrait { width: 100%; height: 150px; }
+}
+.atlas__crew-name {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 50, 'WONK' 1;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.atlas__crew-rename, .atlas__crew-form button {
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--filament);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.atlas__crew-form { display: inline-flex; gap: 8px; align-items: center; }
+.atlas__crew-form[hidden] { display: none; }
+.atlas__crew-form input {
+  font: inherit;
+  font-size: 0.85rem;
+  width: 9rem;
+  padding: 2px 8px;
+  border: 1px solid var(--filament);
+  border-radius: 6px;
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+.atlas__wardrobe { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 4px; }
+.atlas__garment {
+  font: inherit;
+  font-size: 0.72rem;
+  padding: 2px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--filament);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.atlas__garment:hover:not(:disabled) { background: var(--tile); color: var(--ink); }
+.atlas__garment[aria-pressed="true"] { background: var(--filament); border-color: var(--filament); color: var(--ink); }
+.atlas__garment.is-locked { border-style: dashed; color: var(--ink-soft); opacity: 0.6; cursor: help; }
+.atlas__garment.is-locked:hover, .atlas__garment.is-locked:focus-visible { opacity: 1; background: transparent; color: var(--ink-soft); }
+
+// why a locked outfit is locked: shown on hover, keyboard focus, or tap
+.atlas__garment-wrap { position: relative; display: inline-flex; }
+.atlas__tip {
+  position: absolute;
+  left: 50%; bottom: calc(100% + 10px);
+  transform: translate(-50%, 4px);
+  width: 230px;
+  padding: 9px 12px 10px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(65, 36, 2, 0.25);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 140ms ease, transform 140ms ease, visibility 0s 140ms;
+}
+.atlas__tip::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 5px); top: 100%;
+  border: 5px solid transparent;
+  border-top-color: var(--ink);
+}
+.atlas__tip-head {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--filament);
+  margin-bottom: 2px;
+}
+.atlas__tip-how, .atlas__tip-progress { display: block; }
+.atlas__tip-progress { margin-top: 4px; opacity: 0.8; font-style: italic; }
+.atlas__tip-progress:empty { display: none; }
+.atlas__garment-wrap:hover .atlas__tip,
+.atlas__garment-wrap:focus-within .atlas__tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+// keep the last chips' tooltips on screen
+.atlas__garment-wrap:last-child .atlas__tip { left: auto; right: -8px; transform: translateY(4px); }
+.atlas__garment-wrap:last-child:hover .atlas__tip,
+.atlas__garment-wrap:last-child:focus-within .atlas__tip { transform: none; }
+.atlas__garment-wrap:last-child .atlas__tip::after { left: auto; right: 22px; }
+
+// window shopping: a locked outfit shows faintly on the portrait while you look
+.atlas__cat.preview-sunglasses .atlas__wear--sunglasses,
+.atlas__cat.preview-hat .atlas__wear--hat,
+.atlas__cat.preview-lantern .atlas__wear--lantern,
+.atlas__cat.preview-crown .atlas__wear--crown { display: inline; opacity: 0.4; }
+
+@keyframes atlas-zzz {
+  0% { opacity: 0; transform: translate(0, 2px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(4px, -6px); }
+}
+
+// -- next voyage
+.atlas__voyage { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.atlas__voyage-link {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 30, 'WONK' 1;
+  font-size: 1.05rem;
+  color: var(--ink);
+  text-decoration-color: var(--filament);
+  text-decoration-thickness: 2px;
+}
+.atlas__voyage-why { font-size: 0.8rem; color: var(--ink-soft); font-style: italic; }
+
+// -- message in a bottle
+.atlas__bottle {
+  position: absolute;
+  width: 30px; height: 30px;
+  margin: -15px 0 0 -15px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  z-index: 2;
+  animation: atlas-bottle 4.5s ease-in-out infinite;
+}
+.atlas__bottle svg { width: 100%; height: 100%; overflow: visible; }
+.atlas__bottle-glass { fill: var(--paper-raised); fill-opacity: 0.75; stroke: var(--ink-soft); stroke-width: 1.3; }
+.atlas__bottle-cork { fill: var(--ink-soft); }
+.atlas__bottle-paper { fill: var(--filament); opacity: 0.8; }
+.atlas__bottle:hover .atlas__bottle-glass, .atlas__bottle[aria-expanded="true"] .atlas__bottle-glass { fill: var(--tile); }
+.atlas__bottle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+
+.atlas__note {
+  position: absolute;
+  left: 60.6%; top: calc(44% + 22px);
+  transform: translateX(-50%);
+  width: 250px;
+  padding: 12px 14px;
+  background: var(--paper-raised);
+  border: 1px solid var(--filament);
+  border-radius: 4px;
+  box-shadow: 0 6px 16px rgba(65, 36, 2, 0.2);
+  rotate: -1.5deg;
+  z-index: 4;
+}
+.atlas__note-kicker { font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 4px; }
+.atlas__note-text {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 50, 'WONK' 1;
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.atlas__note-link { font-size: 0.78rem; }
+
+// -- the ship's log: every landmark, by island (also the phone version of the atlas)
+.atlas-ledger { margin-top: 2.5rem; }
+.atlas-ledger__title {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 30, 'WONK' 1;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 1rem;
+}
+.atlas-ledger__pages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+
+.atlas-ledger__page {
+  position: relative;
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--filament);
+  border-top: 4px solid var(--tile);
+  border-radius: 4px 4px 10px 10px;
+}
+.atlas-ledger__page--papers { border-top-color: var(--ember); }
+.atlas-ledger__page--garden { border-top-color: var(--sage); }
+
+.atlas-ledger__island {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 30, 'WONK' 1;
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 0;
+}
+.atlas-ledger__note {
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 0.6rem;
+}
+.atlas-ledger__list { list-style: none; margin: 0; padding: 0; }
+.atlas-ledger__entry {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  column-gap: 8px;
+  padding: 6px 0 7px;
+  border-bottom: 1px dashed var(--ember);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  max-width: none;
+}
+.atlas-ledger__entry:last-child { border-bottom: 0; }
+.atlas-ledger__entry a { color: var(--ink); text-decoration: none; }
+.atlas-ledger__entry a:hover, .atlas-ledger__entry a:focus-visible { text-decoration: underline; text-decoration-color: var(--filament); }
+.atlas-ledger__entry time { grid-column: 2; font-size: 0.7rem; color: var(--ink-soft); }
+.atlas-ledger__mark {
+  width: 11px; height: 11px;
+  margin-top: 4px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--ink-soft);
+  opacity: 0.6;
+}
+.atlas-ledger__entry.is-explored .atlas-ledger__mark {
+  border: 0;
+  opacity: 1;
+  background: var(--ember-ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  border-radius: 0;
+}
+
+@keyframes atlas-bottle {
+  0%, 100% { transform: translateY(0) rotate(-12deg); }
+  50% { transform: translateY(-3px) rotate(8deg); }
+}
+
+@media (max-width: 860px) {
+  .atlas-ledger__pages { grid-template-columns: 1fr; }
+}
+
+// The map needs room; on small screens the ship's log carries the atlas.
+@media (max-width: 600px) {
+  .atlas__map, .atlas__routes { display: none !important; }
+  .atlas__small-screen { display: block; color: var(--ink-soft); font-style: italic; }
+  .atlas__log { justify-items: start; }
+  .atlas__head { flex-direction: column; align-items: flex-start; }
+  .atlas-ledger { margin-top: 1.5rem; }
+}
+
+// ---------------------------------------------------------------- atlas sky (weather background)
+// A fixed layer behind the atlas page, set by assets/atlas-weather.js. Each sky
+// is plain CSS gradients moved with transforms, so the browser animates it
+// cheaply; reduced-motion visitors get a still sky (see the a11y block).
+
+.atlas-weather {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.atlas-weather[class*="--"] { opacity: 1; }
+.atlas-weather i { position: absolute; display: block; will-change: transform; }
+
+// sunny: a warm sun in the corner with slowly turning rays
+.atlas-weather--sunny { background: radial-gradient(circle at 90% 6%, rgba(239, 159, 39, 0.38), rgba(239, 159, 39, 0.1) 22%, transparent 45%); }
+.atlas-weather--sunny i:first-child {
+  width: 1600px; height: 1600px;
+  left: calc(90% - 800px); top: calc(6% - 800px);
+  background: repeating-conic-gradient(from 0deg, rgba(239, 159, 39, 0.13) 0deg 5deg, transparent 5deg 16deg);
+  -webkit-mask-image: radial-gradient(circle, #000 4%, transparent 55%);
+  mask-image: radial-gradient(circle, #000 4%, transparent 55%);
+  animation: sky-turn 120s linear infinite;
+}
+.atlas-weather--sunny.is-night { background: radial-gradient(circle at 90% 6%, rgba(220, 225, 240, 0.32), rgba(220, 225, 240, 0.08) 18%, transparent 40%); }
+.atlas-weather--sunny.is-night i:first-child { display: none; }
+
+// rainy: two sheets of rain at different speeds, under a cool tint
+.atlas-weather--rainy { background: linear-gradient(to bottom, rgba(90, 110, 130, 0.16), transparent 70%); }
+.atlas-weather--rainy i { left: 0; right: 0; bottom: 0; }
+.atlas-weather--rainy i:first-child { top: -200px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cpath d='M49 19 l-3 20' stroke='rgba(80,100,120,0.32)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M80 28 l-3 20' stroke='rgba(80,100,120,0.32)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M17 72 l-3 20' stroke='rgba(80,100,120,0.32)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M180 144 l-3 20' stroke='rgba(80,100,120,0.32)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M151 40 l-3 20' stroke='rgba(80,100,120,0.32)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M107 50 l-3 20' stroke='rgba(80,100,120,0.32)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M37 19 l-3 20' stroke='rgba(80,100,120,0.32)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M45 167 l-3 20' stroke='rgba(80,100,120,0.32)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M163 145 l-3 20' stroke='rgba(80,100,120,0.32)' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E"); animation: sky-fall-200 0.75s linear infinite; }
+.atlas-weather--rainy i:last-child { top: -140px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cpath d='M110 25 l-3 13' stroke='rgba(80,100,120,0.2)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M45 80 l-3 13' stroke='rgba(80,100,120,0.2)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M101 109 l-3 13' stroke='rgba(80,100,120,0.2)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M120 11 l-3 13' stroke='rgba(80,100,120,0.2)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M84 85 l-3 13' stroke='rgba(80,100,120,0.2)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M71 23 l-3 13' stroke='rgba(80,100,120,0.2)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M67 11 l-3 13' stroke='rgba(80,100,120,0.2)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M127 110 l-3 13' stroke='rgba(80,100,120,0.2)' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E"); animation: sky-fall-140 1.1s linear infinite; }
+
+// snowy: big slow flakes in front, small slower ones behind, swaying
+.atlas-weather--snowy { background: linear-gradient(to bottom, rgba(170, 190, 210, 0.22), transparent 75%); }
+.atlas-weather--snowy i { left: -40px; right: -40px; bottom: 0; }
+.atlas-weather--snowy i:first-child { top: -220px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Ccircle cx='120' cy='68' r='3.5' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='125' cy='191' r='3.4' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='112' cy='92' r='3.0' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='95' cy='38' r='2.6' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='176' cy='13' r='2.3' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='137' cy='63' r='2.9' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='104' cy='77' r='3.6' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3C/svg%3E"); animation: sky-snow-220 9s linear infinite; }
+.atlas-weather--snowy i:last-child { top: -150px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Ccircle cx='32' cy='63' r='1.3' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='94' cy='43' r='1.4' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='110' cy='50' r='1.6' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='132' cy='18' r='1.2' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='36' cy='113' r='1.7' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='38' cy='51' r='1.3' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='69' cy='10' r='1.7' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='131' cy='140' r='1.8' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3Ccircle cx='140' cy='7' r='1.4' fill='rgba(255,255,255,0.95)' stroke='rgba(110,125,140,0.45)' stroke-width='0.7'/%3E%3C/svg%3E"); opacity: 0.8; animation: sky-snow-150 14s linear infinite; }
+
+// cloudy: soft clouds drifting across a greyer sky
+.atlas-weather--cloudy { background: linear-gradient(to bottom, rgba(130, 125, 120, 0.16), transparent 65%); }
+.atlas-weather--cloudy i { top: 0; height: 60%; left: -1200px; width: calc(100% + 2400px); background-size: 1200px 100%; }
+.atlas-weather--cloudy i:first-child {
+  background-image:
+    radial-gradient(ellipse 220px 60px at 15% 18%, rgba(255, 255, 255, 0.55), transparent 70%),
+    radial-gradient(ellipse 300px 80px at 55% 10%, rgba(255, 255, 255, 0.5), transparent 70%),
+    radial-gradient(ellipse 180px 50px at 85% 30%, rgba(255, 255, 255, 0.45), transparent 70%);
+  animation: sky-drift 140s linear infinite;
+}
+.atlas-weather--cloudy i:last-child {
+  background-image:
+    radial-gradient(ellipse 260px 70px at 35% 40%, rgba(255, 255, 255, 0.35), transparent 70%),
+    radial-gradient(ellipse 200px 55px at 75% 55%, rgba(255, 255, 255, 0.3), transparent 70%);
+  animation: sky-drift 220s linear infinite;
+}
+
+@media (prefers-color-scheme: dark) {
+  .atlas-weather--rainy { background: linear-gradient(to bottom, rgba(120, 140, 165, 0.14), transparent 70%); }
+  .atlas-weather--rainy i:first-child { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cpath d='M49 19 l-3 20' stroke='rgba(200,215,230,0.28)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M80 28 l-3 20' stroke='rgba(200,215,230,0.28)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M17 72 l-3 20' stroke='rgba(200,215,230,0.28)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M180 144 l-3 20' stroke='rgba(200,215,230,0.28)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M151 40 l-3 20' stroke='rgba(200,215,230,0.28)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M107 50 l-3 20' stroke='rgba(200,215,230,0.28)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M37 19 l-3 20' stroke='rgba(200,215,230,0.28)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M45 167 l-3 20' stroke='rgba(200,215,230,0.28)' stroke-width='1.3' stroke-linecap='round'/%3E%3Cpath d='M163 145 l-3 20' stroke='rgba(200,215,230,0.28)' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .atlas-weather--rainy i:last-child { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cpath d='M110 25 l-3 13' stroke='rgba(200,215,230,0.16)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M45 80 l-3 13' stroke='rgba(200,215,230,0.16)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M101 109 l-3 13' stroke='rgba(200,215,230,0.16)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M120 11 l-3 13' stroke='rgba(200,215,230,0.16)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M84 85 l-3 13' stroke='rgba(200,215,230,0.16)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M71 23 l-3 13' stroke='rgba(200,215,230,0.16)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M67 11 l-3 13' stroke='rgba(200,215,230,0.16)' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M127 110 l-3 13' stroke='rgba(200,215,230,0.16)' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .atlas-weather--snowy { background: linear-gradient(to bottom, rgba(150, 170, 195, 0.16), transparent 75%); }
+  .atlas-weather--cloudy i { opacity: 0.35; }
+}
+
+@keyframes sky-turn { to { transform: rotate(360deg); } }
+@keyframes sky-fall-200 { to { transform: translateY(200px); } }
+@keyframes sky-fall-140 { to { transform: translateY(140px); } }
+@keyframes sky-snow-220 { 50% { transform: translate(18px, 110px); } 100% { transform: translate(0, 220px); } }
+@keyframes sky-snow-150 { 50% { transform: translate(-12px, 75px); } 100% { transform: translate(0, 150px); } }
+@keyframes sky-drift { to { transform: translateX(1200px); } }
+
+// the sky's label and picker, under the atlas title
+.atlas__sky {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+.atlas__sky[hidden] { display: none; }
+.atlas__sky-icon { font-size: 1rem; color: var(--filament); line-height: 1; }
+.atlas__sky-locate {
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--filament);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.atlas__sky-toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--filament);
+  border-radius: 20px;
+  background: var(--paper-raised);
+}
+.atlas__sky-toggle button {
+  font: inherit;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  border-radius: 16px;
+  padding: 2px 9px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.atlas__sky-toggle button:hover { background: var(--tile); color: var(--ink); }
+.atlas__sky-toggle button[aria-pressed="true"] { background: var(--filament); color: var(--ink); }
 
 // ---------------------------------------------------------------- a11y
 

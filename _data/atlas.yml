@@ -1,0 +1,50 @@
+# The Glownet Atlas — the illustrated map on the home page.
+# Coordinates live in the map's 900 x 560 drawing space.
+#
+# Slots are ordered so the first few spread across the island.
+# Pins are placed oldest-first into each region's slots, so existing pins
+# stay put when a new post lands. To pin something by hand, give the post
+# `map_x:` and `map_y:` in its front matter. If a region runs out of slots,
+# add more here (keep them inside the island's outline in _includes/atlas.html).
+
+regions:
+  workshop:
+    name: "The Workshop Coast"
+    note: "explorations & breakdowns"
+    slots:
+      - [140, 165]
+      - [320, 135]
+      - [250, 250]
+      - [410, 230]
+      - [130, 345]
+      - [330, 350]
+      - [215, 440]
+      - [225, 115]
+      - [400, 400]
+      - [140, 250]
+      - [310, 450]
+      - [420, 150]
+      - [250, 340]
+  papers:
+    name: "The Paper Isles"
+    note: "thinking in papers"
+    slots:
+      - [615, 115]
+      - [790, 150]
+      - [652, 240]
+      - [670, 95]
+      - [815, 180]
+      - [760, 120]
+      - [640, 150]
+  garden:
+    name: "Quixote's Garden"
+    note: "musings"
+    slots:
+      - [610, 395]
+      - [740, 450]
+      - [790, 395]
+      - [660, 470]
+      - [700, 370]
+      - [820, 455]
+      - [590, 440]
+      - [700, 500]

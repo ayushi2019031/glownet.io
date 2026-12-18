@@ -24,6 +24,7 @@
 
     <nav class="masthead__nav" aria-label="Primary">
       <a href="{{ "/" | relative_url }}"{% if page.url == "/" %} aria-current="page"{% endif %}>writing</a>
+      <a href="{{ "/atlas/" | relative_url }}"{% if page.url == "/atlas/" %} aria-current="page"{% endif %}>atlas</a>
       <a href="{{ "/musings/" | relative_url }}"{% if page.url == "/musings/" %} aria-current="page"{% endif %}>musings</a>
       <a href="{{ "/about/" | relative_url }}"{% if page.url == "/about/" %} aria-current="page"{% endif %}>about</a>
     </nav>
