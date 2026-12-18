@@ -1,10 +1,15 @@
 {%- comment -%}
   The Glownet Atlas: every piece of writing as a landmark on a hand-drawn sea chart.
-  Param: posts (the visible blog posts). Research and musings come from their collections.
+  Lives on its own page (atlas.html). Posts with no body are left off, as on the home page.
   Slots and region names live in _data/atlas.yml; behaviour lives in assets/atlas.js.
 {%- endcomment -%}
 {%- assign regions = site.data.atlas.regions -%}
-{%- assign workshop_items = include.posts | sort: "date" -%}
+{%- assign workshop_items = "" | split: "" -%}
+{%- assign posts_by_date = site.posts | sort: "date" -%}
+{%- for post in posts_by_date -%}
+  {%- assign trimmed_content = post.content | strip -%}
+  {%- if trimmed_content != "" -%}{%- assign workshop_items = workshop_items | push: post -%}{%- endif -%}
+{%- endfor -%}
 {%- assign paper_items = site.research | sort: "date" -%}
 {%- assign garden_items = site.musings | sort: "date" -%}
 {%- assign islands = "workshop,papers-a,papers-b,papers-c,garden" | split: "," -%}
@@ -12,7 +17,7 @@
 <section class="atlas" aria-labelledby="atlas-title">
   <div class="atlas__head">
     <div>
-      <h2 id="atlas-title" class="atlas__title">The Glownet Atlas</h2>
+      <h1 id="atlas-title" class="atlas__title">The Glownet Atlas</h1>
       <p class="atlas__hint">Every piece of writing is a landmark. Fog lifts from every place you read, and the land you've read becomes yours. Point at a landmark and the cat will walk you there.</p>
     </div>
     <div class="atlas__log" id="atlas-log" aria-live="polite">
@@ -220,6 +225,8 @@
       {%- endfor -%}
     </nav>
   </div>
+
+  <p class="atlas__small-screen">The atlas needs a bigger screen to sail. On a phone, <a href="{{ "/" | relative_url }}">browse the writing</a> or the <a href="{{ "/musings/" | relative_url }}">musings</a> instead.</p>
 
   <div class="atlas__console">
     <div class="atlas__routes" id="atlas-routes" hidden>

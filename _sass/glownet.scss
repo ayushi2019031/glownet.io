@@ -116,6 +116,11 @@ a:hover { color: var(--ink); }
 
 .masthead__nav { display: flex; gap: 16px; font-size: 0.85rem; }
 .masthead__nav a { color: var(--ink-soft); text-decoration: none; padding-bottom: 2px; }
+
+@media (max-width: 480px) {
+  .masthead { flex-wrap: wrap; row-gap: 0.5rem; }
+  .masthead__nav { gap: 12px; }
+}
 .masthead__nav a:hover,
 .masthead__nav a[aria-current='page'] { border-bottom: 1.5px solid var(--filament); color: var(--ink); }
 
@@ -559,8 +564,10 @@ a:hover { color: var(--ink); }
 // via .is-paused when the map is off screen (see assets/atlas.js).
 
 .atlas {
-  width: min(62rem, 100% - 2rem);
-  margin: 0 auto 2.75rem;
+  // break out of the page column: the map gets the full width it can use
+  --atlas-w: min(66rem, 100vw - 2rem);
+  width: var(--atlas-w);
+  margin: 2.25rem 0 1rem calc((100% - var(--atlas-w)) / 2);
 }
 
 .atlas__head {
@@ -568,19 +575,44 @@ a:hover { color: var(--ink); }
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.5rem;
-  border-top: 1px solid var(--filament);
-  padding-top: 1.5rem;
   margin-bottom: 1rem;
 }
 
 .atlas__title {
   font-family: var(--display);
-  font-variation-settings: 'SOFT' 30, 'WONK' 1;
-  font-size: 1.05rem;
+  font-variation-settings: 'SOFT' 40, 'WONK' 1;
+  font-size: clamp(1.6rem, 4vw, 1.9rem);
   font-weight: 500;
+  letter-spacing: -0.02em;
   color: var(--ink);
-  margin: 0 0 0.25rem;
+  margin: 0 0 0.35rem;
 }
+
+.atlas__small-screen { display: none; }
+
+// signpost on the home page
+.atlas-teaser {
+  width: var(--column-wide);
+  margin: 0 auto 2.25rem;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0.9rem 1.1rem;
+  border: 1px dashed var(--filament);
+  border-radius: 12px;
+  background: var(--paper-raised);
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.atlas-teaser svg { width: 34px; height: 34px; flex-shrink: 0; transition: transform 400ms ease; }
+.atlas-teaser b { color: var(--ink); font-weight: 600; }
+.atlas-teaser__arrow { margin-left: auto; color: var(--ink); font-size: 1.1rem; transition: transform 150ms ease; }
+.atlas-teaser:hover { background: var(--tile); border-color: var(--ink-soft); color: var(--ink); }
+.atlas-teaser:hover svg { transform: rotate(35deg); }
+.atlas-teaser:hover .atlas-teaser__arrow { transform: translateX(3px); }
 
 .atlas__hint { font-size: 0.9rem; color: var(--ink-soft); margin: 0; max-width: 52ch; }
 
@@ -959,9 +991,10 @@ a:hover { color: var(--ink); }
   70%, 86%      { transform: translateY(0) scaleY(1); opacity: 1; }
 }
 
-// The map needs room; on small screens the lists below carry the same links.
+// The map needs room; on small screens, point readers to the lists instead.
 @media (max-width: 600px) {
-  .atlas { display: none; }
+  .atlas__map, .atlas__console, .atlas__log { display: none; }
+  .atlas__small-screen { display: block; color: var(--ink-soft); }
 }
 
 // ---------------------------------------------------------------- a11y
