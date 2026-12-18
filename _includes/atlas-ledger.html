@@ -1,0 +1,17 @@
+{%- comment -%}
+  One island's page of the ship's log. Params: items (oldest first), region (key), name, note.
+{%- endcomment -%}
+<section class="atlas-ledger__page atlas-ledger__page--{{ include.region }}">
+  <h3 class="atlas-ledger__island">{{ include.name }}</h3>
+  <p class="atlas-ledger__note">{{ include.note }}</p>
+  <ol class="atlas-ledger__list">
+    {%- assign newest_first = include.items | reverse -%}
+    {%- for item in newest_first %}
+    <li class="atlas-ledger__entry">
+      <span class="atlas-ledger__mark" aria-hidden="true"></span>
+      <a href="{{ item.url | relative_url }}">{{ item.title | escape }}</a>
+      <time datetime="{{ item.date | date: '%Y-%m-%d' }}">{{ item.date | date: "%b %Y" }}</time>
+    </li>
+    {%- endfor %}
+  </ol>
+</section>

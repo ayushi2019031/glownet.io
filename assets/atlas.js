@@ -58,6 +58,7 @@
     return {
       i: i,
       el: pin,
+      path: path,
       x: parseFloat(pin.getAttribute('data-x')),
       y: parseFloat(pin.getAttribute('data-y')),
       region: pin.getAttribute('data-region'),
@@ -339,4 +340,80 @@
     if (!reduceMotion) idle(800);
     return { goTo: goTo };
   })();
+
+  // ------------------------------------------------------------ ship's log
+
+  var byPath = {};
+  nodes.forEach(function (n) { byPath[n.path] = n; });
+
+  // Anything that names a landmark (a log entry, the next voyage) lights its
+  // pin and sends the cat there when you point at it.
+  function pointsAt(link, node) {
+    var on = function () { light(node, true); cat.goTo(node, true); };
+    var off = function () { light(node, false); };
+    link.addEventListener('mouseenter', on);
+    link.addEventListener('focus', on);
+    link.addEventListener('mouseleave', off);
+    link.addEventListener('blur', off);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.atlas-ledger__entry'), function (li) {
+    var a = li.querySelector('a');
+    var node = byPath[new URL(a.href, location.href).pathname];
+    if (!node) return;
+    if (node.explored) li.classList.add('is-explored');
+    pointsAt(a, node);
+  });
+
+  // ------------------------------------------------------------ next voyage
+  // Like expanding a border: suggest an unread landmark next to land already
+  // claimed; a first-time visitor is pointed at the newest piece.
+
+  var unread = nodes.filter(function (n) { return !n.explored; });
+  var frontier = unread.filter(function (n) { return n.neighbours.some(function (m) { return m.explored; }); });
+  var byNewest = function (a, b) { return a.date < b.date ? 1 : -1; };
+  var voyage = $('atlas-voyage');
+  var voyageLink = $('atlas-voyage-link');
+  var voyageWhy = $('atlas-voyage-why');
+  var next = (frontier.length ? frontier : unread).sort(byNewest)[0];
+  if (next) {
+    voyageLink.href = next.el.href;
+    voyageLink.textContent = next.el.querySelector('.atlas-pin__title').textContent + ' →';
+    voyageWhy.textContent = frontier.length ? 'it borders land you have claimed'
+      : exploredCount ? 'uncharted waters' : 'the newest landmark: a good place to land';
+    pointsAt(voyageLink, next);
+  } else {
+    voyageLink.removeAttribute('href');
+    voyageLink.textContent = 'Every landmark is charted.';
+    voyageWhy.textContent = 'New land appears whenever something new is written.';
+  }
+  voyage.hidden = false;
+
+  // ------------------------------------------------------------ message in a bottle
+
+  var bottle = $('atlas-bottle');
+  var tpl = $('atlas-bottle-notes');
+  if (bottle && tpl) {
+    var notes = Array.prototype.slice.call(tpl.content.querySelectorAll('a')).filter(function (a) {
+      return a.textContent.trim();
+    });
+    var note = $('atlas-note'), last = -1;
+    var closeNote = function () { note.hidden = true; bottle.setAttribute('aria-expanded', 'false'); };
+    if (!notes.length) bottle.hidden = true;
+    bottle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!note.hidden) { closeNote(); return; }
+      var pick = Math.floor(Math.random() * notes.length);
+      if (notes.length > 1 && pick === last) pick = (pick + 1) % notes.length;
+      last = pick;
+      $('atlas-note-text').textContent = '“' + notes[pick].textContent.trim() + '”';
+      var link = $('atlas-note-link');
+      link.href = notes[pick].getAttribute('href');
+      link.textContent = 'from “' + notes[pick].getAttribute('data-title') + '” →';
+      note.hidden = false;
+      bottle.setAttribute('aria-expanded', 'true');
+    });
+    document.addEventListener('click', function (e) { if (!note.hidden && !note.contains(e.target)) closeNote(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !note.hidden) { closeNote(); bottle.focus(); } });
+  }
 })();

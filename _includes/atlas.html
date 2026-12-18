@@ -210,6 +210,26 @@
 
     <div class="atlas__toast" id="atlas-toast" role="status" hidden></div>
 
+    {%- if garden_items.size > 0 %}
+    <button type="button" class="atlas__bottle" id="atlas-bottle" style="left: 60.6%; top: 44%;" aria-label="Open the message in a bottle" aria-expanded="false" aria-controls="atlas-note">
+      <svg viewBox="0 0 30 30" aria-hidden="true">
+        <path d="M11 9 h8 v3 c3 2 4 4 4 8 v5 c0 2 -1 3 -3 3 h-10 c-2 0 -3 -1 -3 -3 v-5 c0 -4 1 -6 4 -8 Z" class="atlas__bottle-glass"/>
+        <rect x="12" y="5" width="6" height="4" rx="1" class="atlas__bottle-cork"/>
+        <path d="M11 18 h8 v6 h-8 Z" class="atlas__bottle-paper"/>
+      </svg>
+    </button>
+    <div class="atlas__note" id="atlas-note" hidden>
+      <p class="atlas__note-kicker">Message in a bottle</p>
+      <p class="atlas__note-text" id="atlas-note-text"></p>
+      <a class="atlas__note-link" id="atlas-note-link" href="#"></a>
+    </div>
+    <template id="atlas-bottle-notes">
+      {%- for item in garden_items %}
+      <a href="{{ item.url | relative_url }}" data-title="{{ item.title | escape }}">{{ item.excerpt | strip_html | strip | escape }}</a>
+      {%- endfor %}
+    </template>
+    {%- endif %}
+
     <nav class="atlas__pins" aria-label="Map of all writing">
       {%- for item in workshop_items -%}
         {%- assign slot = regions.workshop.slots[forloop.index0] -%}
@@ -226,15 +246,29 @@
     </nav>
   </div>
 
-  <p class="atlas__small-screen">The atlas needs a bigger screen to sail. On a phone, <a href="{{ "/" | relative_url }}">browse the writing</a> or the <a href="{{ "/musings/" | relative_url }}">musings</a> instead.</p>
+  <p class="atlas__small-screen">The map needs a bigger screen to sail, so here is the ship's log instead.</p>
 
   <div class="atlas__console">
+    <div class="atlas__voyage" id="atlas-voyage" hidden>
+      <span class="atlas__console-label">Next voyage</span>
+      <a class="atlas__voyage-link" id="atlas-voyage-link" href="#"></a>
+      <span class="atlas__voyage-why" id="atlas-voyage-why"></span>
+    </div>
     <div class="atlas__routes" id="atlas-routes" hidden>
       <span class="atlas__console-label">Trade routes</span>
     </div>
     <ul class="atlas__quests" id="atlas-quests" aria-label="Quests">
       <li class="atlas__console-label">Quests</li>
     </ul>
+  </div>
+
+  <div class="atlas-ledger" id="atlas-ledger">
+    <h2 class="atlas-ledger__title">The ship's log</h2>
+    <div class="atlas-ledger__pages">
+      {%- include atlas-ledger.html items=workshop_items region="workshop" name=regions.workshop.name note=regions.workshop.note -%}
+      {%- include atlas-ledger.html items=paper_items region="papers" name=regions.papers.name note=regions.papers.note -%}
+      {%- include atlas-ledger.html items=garden_items region="garden" name=regions.garden.name note=regions.garden.note -%}
+    </div>
   </div>
 </section>
 

@@ -991,10 +991,146 @@ a:hover { color: var(--ink); }
   70%, 86%      { transform: translateY(0) scaleY(1); opacity: 1; }
 }
 
-// The map needs room; on small screens, point readers to the lists instead.
+// -- next voyage
+.atlas__voyage { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.atlas__voyage-link {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 30, 'WONK' 1;
+  font-size: 1.05rem;
+  color: var(--ink);
+  text-decoration-color: var(--filament);
+  text-decoration-thickness: 2px;
+}
+.atlas__voyage-why { font-size: 0.8rem; color: var(--ink-soft); font-style: italic; }
+
+// -- message in a bottle
+.atlas__bottle {
+  position: absolute;
+  width: 30px; height: 30px;
+  margin: -15px 0 0 -15px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  z-index: 2;
+  animation: atlas-bottle 4.5s ease-in-out infinite;
+}
+.atlas__bottle svg { width: 100%; height: 100%; overflow: visible; }
+.atlas__bottle-glass { fill: var(--paper-raised); fill-opacity: 0.75; stroke: var(--ink-soft); stroke-width: 1.3; }
+.atlas__bottle-cork { fill: var(--ink-soft); }
+.atlas__bottle-paper { fill: var(--filament); opacity: 0.8; }
+.atlas__bottle:hover .atlas__bottle-glass, .atlas__bottle[aria-expanded="true"] .atlas__bottle-glass { fill: var(--tile); }
+.atlas__bottle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+
+.atlas__note {
+  position: absolute;
+  left: 60.6%; top: calc(44% + 22px);
+  transform: translateX(-50%);
+  width: 250px;
+  padding: 12px 14px;
+  background: var(--paper-raised);
+  border: 1px solid var(--filament);
+  border-radius: 4px;
+  box-shadow: 0 6px 16px rgba(65, 36, 2, 0.2);
+  rotate: -1.5deg;
+  z-index: 4;
+}
+.atlas__note-kicker { font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 4px; }
+.atlas__note-text {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 50, 'WONK' 1;
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.atlas__note-link { font-size: 0.78rem; }
+
+// -- the ship's log: every landmark, by island (also the phone version of the atlas)
+.atlas-ledger { margin-top: 2.5rem; }
+.atlas-ledger__title {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 30, 'WONK' 1;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 1rem;
+}
+.atlas-ledger__pages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+
+.atlas-ledger__page {
+  position: relative;
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--filament);
+  border-top: 4px solid var(--tile);
+  border-radius: 4px 4px 10px 10px;
+}
+.atlas-ledger__page--papers { border-top-color: var(--ember); }
+.atlas-ledger__page--garden { border-top-color: var(--sage); }
+
+.atlas-ledger__island {
+  font-family: var(--display);
+  font-variation-settings: 'SOFT' 30, 'WONK' 1;
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 0;
+}
+.atlas-ledger__note {
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 0.6rem;
+}
+.atlas-ledger__list { list-style: none; margin: 0; padding: 0; }
+.atlas-ledger__entry {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  column-gap: 8px;
+  padding: 6px 0 7px;
+  border-bottom: 1px dashed var(--ember);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  max-width: none;
+}
+.atlas-ledger__entry:last-child { border-bottom: 0; }
+.atlas-ledger__entry a { color: var(--ink); text-decoration: none; }
+.atlas-ledger__entry a:hover, .atlas-ledger__entry a:focus-visible { text-decoration: underline; text-decoration-color: var(--filament); }
+.atlas-ledger__entry time { grid-column: 2; font-size: 0.7rem; color: var(--ink-soft); }
+.atlas-ledger__mark {
+  width: 11px; height: 11px;
+  margin-top: 4px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--ink-soft);
+  opacity: 0.6;
+}
+.atlas-ledger__entry.is-explored .atlas-ledger__mark {
+  border: 0;
+  opacity: 1;
+  background: var(--ember-ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  border-radius: 0;
+}
+
+@keyframes atlas-bottle {
+  0%, 100% { transform: translateY(0) rotate(-12deg); }
+  50% { transform: translateY(-3px) rotate(8deg); }
+}
+
+@media (max-width: 860px) {
+  .atlas-ledger__pages { grid-template-columns: 1fr; }
+}
+
+// The map needs room; on small screens the ship's log carries the atlas.
 @media (max-width: 600px) {
-  .atlas__map, .atlas__console, .atlas__log { display: none; }
-  .atlas__small-screen { display: block; color: var(--ink-soft); }
+  .atlas__map, .atlas__routes { display: none !important; }
+  .atlas__small-screen { display: block; color: var(--ink-soft); font-style: italic; }
+  .atlas__log { justify-items: start; }
+  .atlas__head { flex-direction: column; align-items: flex-start; }
+  .atlas-ledger { margin-top: 1.5rem; }
 }
 
 // ---------------------------------------------------------------- a11y
