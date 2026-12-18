@@ -1,101 +1,209 @@
 {%- comment -%}
-  The Glownet Atlas: every piece of writing as a landmark on a hand-drawn map.
+  The Glownet Atlas: every piece of writing as a landmark on a hand-drawn sea chart.
   Param: posts (the visible blog posts). Research and musings come from their collections.
-  Slots and region names live in _data/atlas.yml.
+  Slots and region names live in _data/atlas.yml; behaviour lives in assets/atlas.js.
 {%- endcomment -%}
 {%- assign regions = site.data.atlas.regions -%}
 {%- assign workshop_items = include.posts | sort: "date" -%}
 {%- assign paper_items = site.research | sort: "date" -%}
 {%- assign garden_items = site.musings | sort: "date" -%}
+{%- assign islands = "workshop,papers-a,papers-b,papers-c,garden" | split: "," -%}
 
 <section class="atlas" aria-labelledby="atlas-title">
   <div class="atlas__head">
-    <h2 id="atlas-title" class="atlas__title">The Glownet Atlas</h2>
-    <p class="atlas__hint">Every piece of writing is a landmark. Dotted routes join pieces that share a topic.</p>
+    <div>
+      <h2 id="atlas-title" class="atlas__title">The Glownet Atlas</h2>
+      <p class="atlas__hint">Every piece of writing is a landmark. Fog lifts from every place you read, and the land you've read becomes yours. Point at a landmark and the cat will walk you there.</p>
+    </div>
+    <div class="atlas__log" id="atlas-log" aria-live="polite">
+      <span class="atlas__log-rank" id="atlas-log-rank">Stowaway</span>
+      <span class="atlas__log-text">explored <b id="atlas-log-count">0</b> of <b id="atlas-log-total">0</b></span>
+      <span class="atlas__log-dots" id="atlas-log-dots" aria-hidden="true"></span>
+    </div>
   </div>
 
   <div class="atlas__map" id="atlas-map">
+    <!-- Layer 1, static: painted once. All the filters live here. -->
     <svg class="atlas__terrain" viewBox="0 0 900 560" aria-hidden="true" focusable="false">
       <defs>
         <pattern id="atlas-grid" width="75" height="70" patternUnits="userSpaceOnUse">
           <path d="M75 0 V70 M0 70 H75" class="atlas__graticule"/>
         </pattern>
+        <filter id="atlas-rough" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="atlas-grain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
+          <feColorMatrix values="0 0 0 0 0.25  0 0 0 0 0.14  0 0 0 0 0.01  0 0 0 0.55 0"/>
+        </filter>
+        <radialGradient id="atlas-claim">
+          <stop offset="0" stop-color="var(--filament)" stop-opacity="0.42"/>
+          <stop offset="0.7" stop-color="var(--filament)" stop-opacity="0.2"/>
+          <stop offset="1" stop-color="var(--filament)" stop-opacity="0"/>
+        </radialGradient>
         <path id="atlas-land-workshop" d="M70 140 C90 80 190 50 280 70 C360 85 440 70 470 140 C495 200 455 250 475 320 C495 400 420 480 330 490 C250 500 200 470 140 480 C80 490 40 420 55 350 C65 290 40 220 70 140 Z"/>
         <path id="atlas-land-papers-a" d="M560 95 C578 55 650 48 692 72 C724 92 718 150 682 172 C642 192 572 172 558 132 Z"/>
         <path id="atlas-land-papers-b" d="M728 122 C758 84 830 88 852 128 C872 174 832 218 790 213 C744 208 712 162 728 122 Z"/>
         <path id="atlas-land-papers-c" d="M618 210 C645 193 692 203 697 235 C702 267 660 282 628 270 C602 259 598 225 618 210 Z"/>
         <path id="atlas-land-garden" d="M560 360 C590 320 680 312 742 328 C812 344 872 380 862 440 C852 502 770 527 690 517 C608 507 538 472 544 420 C547 395 544 380 560 360 Z"/>
+        {%- for isl in islands %}
+        <clipPath id="atlas-clip-{{ isl }}"><use href="#atlas-land-{{ isl }}"/></clipPath>
+        {%- endfor %}
+        <clipPath id="atlas-clip-all">
+          {%- for isl in islands %}<use href="#atlas-land-{{ isl }}"/>{%- endfor %}
+        </clipPath>
       </defs>
 
       <rect class="atlas__sea" width="900" height="560"/>
       <rect width="900" height="560" fill="url(#atlas-grid)"/>
 
       <g class="atlas__waves">
-        <path d="M505 60 q6 -5 12 0 t12 0"/>
-        <path d="M30 60 q6 -5 12 0 t12 0"/>
-        <path d="M500 175 q6 -5 12 0 t12 0"/>
-        <path d="M712 285 q6 -5 12 0 t12 0"/>
-        <path d="M845 300 q6 -5 12 0 t12 0"/>
-        <path d="M15 250 q6 -5 12 0 t12 0"/>
-        <path d="M500 380 q6 -5 12 0 t12 0"/>
-        <path d="M410 525 q6 -5 12 0 t12 0"/>
-        <path d="M30 470 q6 -5 12 0 t12 0"/>
-        <path d="M860 530 q6 -5 12 0 t12 0"/>
+        <path d="M30 70 q6 -5 12 0 t12 0"/><path d="M500 210 q6 -5 12 0 t12 0"/>
+        <path d="M712 285 q6 -5 12 0 t12 0"/><path d="M845 300 q6 -5 12 0 t12 0"/>
+        <path d="M15 250 q6 -5 12 0 t12 0"/><path d="M500 390 q6 -5 12 0 t12 0"/>
+        <path d="M410 525 q6 -5 12 0 t12 0"/><path d="M30 470 q6 -5 12 0 t12 0"/>
+        <path d="M860 530 q6 -5 12 0 t12 0"/><path d="M590 300 q6 -5 12 0 t12 0"/>
+        <path d="M200 520 q6 -5 12 0 t12 0"/><path d="M330 30 q6 -5 12 0 t12 0"/>
       </g>
 
-      <g class="atlas__shallows">
-        <use href="#atlas-land-workshop"/><use href="#atlas-land-papers-a"/><use href="#atlas-land-papers-b"/>
-        <use href="#atlas-land-papers-c"/><use href="#atlas-land-garden"/>
+      <!-- land: shallows, island fill, contour lines, all through a hand-drawn wobble -->
+      <g filter="url(#atlas-rough)">
+        <g class="atlas__shallows">
+          {%- for isl in islands %}<use href="#atlas-land-{{ isl }}"/>{%- endfor %}
+        </g>
+        {%- for isl in islands %}
+        {%- assign kind = isl | split: "-" | first %}
+        <g class="atlas__land atlas__land--{{ kind }}">
+          <use href="#atlas-land-{{ isl }}" class="atlas__land-fill"/>
+          <g clip-path="url(#atlas-clip-{{ isl }})">
+            <use href="#atlas-land-{{ isl }}" class="atlas__contour-line" style="stroke-width: 38px"/>
+            <use href="#atlas-land-{{ isl }}" class="atlas__contour-gap" style="stroke-width: 35px"/>
+            <use href="#atlas-land-{{ isl }}" class="atlas__contour-line" style="stroke-width: 80px"/>
+            <use href="#atlas-land-{{ isl }}" class="atlas__contour-gap" style="stroke-width: 77px"/>
+          </g>
+          <use href="#atlas-land-{{ isl }}" class="atlas__coast"/>
+        </g>
+        {%- endfor %}
       </g>
-      <g class="atlas__land atlas__land--workshop"><use href="#atlas-land-workshop"/></g>
-      <g class="atlas__land atlas__land--papers">
-        <use href="#atlas-land-papers-a"/><use href="#atlas-land-papers-b"/><use href="#atlas-land-papers-c"/>
-      </g>
-      <g class="atlas__land atlas__land--garden"><use href="#atlas-land-garden"/></g>
+
+      <!-- claimed territory: every landmark you've read colours its patch of land (drawn once, on load) -->
+      <g id="atlas-territory" clip-path="url(#atlas-clip-all)"></g>
 
       <!-- scenery: hills on the coast, palms on the isles, trees in the garden -->
       <g class="atlas__scenery">
         <path d="M95 205 l10 -14 l10 14 M108 205 l8 -10 l8 10"/>
-        <path d="M440 245 l10 -14 l10 14"/>
+        <path d="M440 275 l10 -14 l10 14"/>
         <path d="M80 420 l9 -12 l9 12 M92 420 l7 -9 l7 9"/>
-        <path d="M285 290 l10 -14 l10 14"/>
+        <path d="M285 300 l10 -14 l10 14 M298 300 l8 -10 l8 10"/>
+        <path d="M170 380 l8 -11 l8 11"/>
         <path d="M840 140 c-2 -9 -1 -15 2 -20 M842 120 c-6 -3 -10 -1 -12 3 M842 120 c5 -4 10 -2 12 2"/>
         <path d="M585 150 c-2 -9 -1 -15 2 -20 M587 130 c-6 -3 -10 -1 -12 3 M587 130 c5 -4 10 -2 12 2"/>
       </g>
       <g class="atlas__trees">
         <circle cx="570" cy="400" r="6"/><circle cx="760" cy="350" r="5"/><circle cx="845" cy="420" r="6"/>
-        <circle cx="772" cy="495" r="5"/><circle cx="655" cy="355" r="4.5"/>
+        <circle cx="772" cy="495" r="5"/><circle cx="655" cy="355" r="4.5"/><circle cx="625" cy="485" r="4"/>
       </g>
 
-      <g id="atlas-trails" class="atlas__trails"></g>
-
-      <!-- a small boat between the islands -->
-      <g class="atlas__boat" transform="translate(498 470)">
-        <path d="M0 10 h26 l-5 7 h-16 z" class="atlas__boat-hull"/>
-        <path d="M13 9 V-8 L24 6 Z" class="atlas__boat-sail"/>
+      <!-- lighthouse tower (its beam is on the live layer) -->
+      <g class="atlas__lighthouse">
+        <ellipse cx="515" cy="148" rx="20" ry="6" class="atlas__rock"/>
+        <path d="M508 146 L510 116 H520 L522 146 Z" class="atlas__tower"/>
+        <path d="M509.3 128 H520.7 M508.6 138 H521.4" class="atlas__tower-band"/>
+        <rect x="509" y="106" width="12" height="10" rx="2" class="atlas__lamp-room"/>
+        <circle cx="515" cy="111" r="3.2" class="atlas__lamp"/>
+        <path d="M507 106 L515 99 L523 106 Z" class="atlas__tower"/>
       </g>
 
-      <!-- compass rose -->
-      <g class="atlas__compass" transform="translate(512 282)">
-        <circle r="21" class="atlas__compass-ring"/>
-        <path d="M0 -19 L5 0 L0 19 L-5 0 Z" class="atlas__compass-needle"/>
-        <path d="M0 -19 L5 0 L-5 0 Z" class="atlas__compass-north"/>
-        <path d="M-19 0 L0 -4 L19 0 L0 4 Z" class="atlas__compass-cross"/>
-        <text y="-26" class="atlas__compass-n">N</text>
+      <!-- compass rose (its needle is on the live layer) -->
+      <g class="atlas__compass" transform="translate(42 44)">
+        <circle r="24" class="atlas__compass-ring"/>
+        <circle r="18" class="atlas__compass-ring atlas__compass-ring--inner"/>
+        <path d="M-21 0 L0 -3 L21 0 L0 3 Z M0 -21 L3 0 L0 21 L-3 0 Z" class="atlas__compass-cross"/>
+        <text y="-28" class="atlas__compass-n">N</text>
       </g>
 
-      <text x="265" y="529" class="atlas__region-name">{{ regions.workshop.name }}</text>
-      <text x="265" y="546" class="atlas__region-note">{{ regions.workshop.note }}</text>
+      <text x="265" y="527" class="atlas__region-name">{{ regions.workshop.name }}</text>
+      <text x="265" y="542" class="atlas__region-note">{{ regions.workshop.note }}</text>
       <text x="706" y="26" class="atlas__region-name">{{ regions.papers.name }}</text>
-      <text x="706" y="43" class="atlas__region-note">{{ regions.papers.note }}</text>
-      <text x="706" y="537" class="atlas__region-name">{{ regions.garden.name }}</text>
-      <text x="706" y="553" class="atlas__region-note">{{ regions.garden.note }}</text>
+      <text x="706" y="42" class="atlas__region-note">{{ regions.papers.note }}</text>
+      <text x="706" y="532" class="atlas__region-name">{{ regions.garden.name }}</text>
+      <text x="706" y="546" class="atlas__region-note">{{ regions.garden.note }}</text>
 
-      <g class="atlas__scale" transform="translate(22 535)">
+      <g class="atlas__scale" transform="translate(28 530)">
         <path d="M0 0 h60 M0 -4 v8 M30 -3 v6 M60 -4 v8"/>
+        <rect x="0" y="-2" width="15" height="4"/><rect x="30" y="-2" width="15" height="4"/>
         <text x="0" y="16">1 cm ≈ 1 idea</text>
       </g>
+
+      <rect width="900" height="560" filter="url(#atlas-grain)" class="atlas__grain"/>
+
+      <!-- neatline: the striped border old charts wear -->
+      <rect x="5" y="5" width="890" height="550" class="atlas__neat atlas__neat--stripe"/>
+      <rect x="2.5" y="2.5" width="895" height="555" class="atlas__neat"/>
+      <rect x="7.5" y="7.5" width="885" height="545" class="atlas__neat"/>
     </svg>
+
+    <!-- Layer 2, live: everything that moves. No filters, so repaints stay cheap. -->
+    <svg class="atlas__live" id="atlas-svg" viewBox="0 0 900 560" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="atlas-beam-fade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="var(--filament)" stop-opacity="0.7"/>
+          <stop offset="1" stop-color="var(--filament)" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="atlas-fog-fill">
+          <stop offset="0" stop-color="var(--fog)" stop-opacity="0.9"/>
+          <stop offset="0.6" stop-color="var(--fog)" stop-opacity="0.55"/>
+          <stop offset="1" stop-color="var(--fog)" stop-opacity="0"/>
+        </radialGradient>
+        <path id="atlas-sea-lane" d="M500 515 C505 440 492 360 512 300 C540 285 640 300 700 292 C780 285 860 280 882 320 C895 380 892 480 868 520 C830 552 640 552 560 540 C520 535 500 530 500 515 Z"/>
+      </defs>
+
+      <g class="atlas__stars">
+        <circle cx="30" cy="110" r="1.2"/><circle cx="520" cy="60" r="1"/><circle cx="880" cy="250" r="1.3"/>
+        <circle cx="540" cy="235" r="1"/><circle cx="25" cy="420" r="1.1"/><circle cx="460" cy="520" r="1.2"/>
+        <circle cx="720" cy="300" r="1"/><circle cx="600" cy="20" r="1.1"/><circle cx="890" cy="500" r="1"/>
+        <circle cx="200" cy="30" r="1.2"/><circle cx="380" cy="40" r="1"/>
+      </g>
+
+      <g class="atlas__beam"><path d="M515 111 L800 66 L800 156 Z" fill="url(#atlas-beam-fade)"/></g>
+
+      <g id="atlas-fog" class="atlas__fog"></g>
+      <g id="atlas-trails" class="atlas__trails"></g>
+      <g id="atlas-paws" class="atlas__paws"></g>
+
+      <!-- a whale that surfaces now and then -->
+      <g transform="translate(866 52)">
+        <g class="atlas__whale">
+          <path d="M-18 6 C-14 -8 10 -10 16 4 Z" class="atlas__whale-back"/>
+          <path d="M14 3 C20 -2 22 -10 26 -12 C24 -6 28 -4 32 -8 C30 -2 24 2 16 5 Z" class="atlas__whale-back"/>
+          <path d="M-6 -9 C-8 -15 -12 -16 -14 -19 M-6 -9 C-4 -15 -1 -17 0 -20" class="atlas__whale-spout"/>
+        </g>
+        <path d="M-24 6 q6 -4 12 0 t12 0 t12 0 t12 0" class="atlas__whale-ripple"/>
+      </g>
+
+      <!-- the boat follows a sea lane around the garden -->
+      <g class="atlas__boat">
+        <g transform="translate(-13 -12)">
+          <path d="M0 10 h26 l-5 7 h-16 z" class="atlas__boat-hull"/>
+          <path d="M13 9 V-8 L24 6 Z" class="atlas__boat-sail"/>
+        </g>
+        <animateMotion dur="70s" repeatCount="indefinite"><mpath href="#atlas-sea-lane"/></animateMotion>
+      </g>
+
+      <g transform="translate(42 44)">
+        <g id="atlas-needle">
+          <path d="M0 -17 L4.5 0 L0 17 L-4.5 0 Z" class="atlas__compass-needle"/>
+          <path d="M0 -17 L4.5 0 L-4.5 0 Z" class="atlas__compass-north"/>
+        </g>
+        <circle r="1.8" class="atlas__compass-pivot"/>
+      </g>
+
+      <!-- the cat cartographer (drawn and walked by atlas.js) -->
+      <g id="atlas-cat" class="atlas__cat"></g>
+    </svg>
+
+    <div class="atlas__toast" id="atlas-toast" role="status" hidden></div>
 
     <nav class="atlas__pins" aria-label="Map of all writing">
       {%- for item in workshop_items -%}
@@ -111,6 +219,15 @@
         {%- include atlas-pin.html item=item slot=slot region="garden" region_name=regions.garden.name -%}
       {%- endfor -%}
     </nav>
+  </div>
+
+  <div class="atlas__console">
+    <div class="atlas__routes" id="atlas-routes" hidden>
+      <span class="atlas__console-label">Trade routes</span>
+    </div>
+    <ul class="atlas__quests" id="atlas-quests" aria-label="Quests">
+      <li class="atlas__console-label">Quests</li>
+    </ul>
   </div>
 </section>
 
