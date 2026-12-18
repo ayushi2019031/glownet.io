@@ -997,12 +997,14 @@ a:hover { color: var(--ink); }
 
 .atlas__wear { display: none; }
 .atlas__cat.wear-scarf .atlas__wear--scarf,
-.atlas__cat.wear-spyglass .atlas__wear--spyglass,
+.atlas__cat.wear-sunglasses .atlas__wear--sunglasses,
 .atlas__cat.wear-hat .atlas__wear--hat,
 .atlas__cat.wear-lantern .atlas__wear--lantern,
 .atlas__cat.wear-crown .atlas__wear--crown { display: inline; }
 
-.atlas__brass { fill: var(--filament); stroke: var(--ink); stroke-width: 0.7; }
+.atlas__shades-lens { fill: var(--ink); stroke: var(--filament); stroke-width: 0.9; }
+.atlas__shades-arm { stroke: var(--filament); stroke-width: 0.9; }
+.atlas__shades-glint { stroke: var(--paper); stroke-width: 0.7; stroke-linecap: round; opacity: 0.85; }
 .atlas__hat { fill: var(--paper-raised); stroke: var(--ink); stroke-width: 0.8; }
 .atlas__hat-band { stroke: var(--filament); stroke-width: 1.6; }
 .atlas__hat-brim { fill: var(--ink-soft); }
@@ -1156,7 +1158,66 @@ a:hover { color: var(--ink); }
 }
 .atlas__garment:hover:not(:disabled) { background: var(--tile); color: var(--ink); }
 .atlas__garment[aria-pressed="true"] { background: var(--filament); border-color: var(--filament); color: var(--ink); }
-.atlas__garment.is-locked { border-style: dashed; opacity: 0.55; cursor: not-allowed; }
+.atlas__garment.is-locked { border-style: dashed; color: var(--ink-soft); opacity: 0.6; cursor: help; }
+.atlas__garment.is-locked:hover, .atlas__garment.is-locked:focus-visible { opacity: 1; background: transparent; color: var(--ink-soft); }
+
+// why a locked outfit is locked: shown on hover, keyboard focus, or tap
+.atlas__garment-wrap { position: relative; display: inline-flex; }
+.atlas__tip {
+  position: absolute;
+  left: 50%; bottom: calc(100% + 10px);
+  transform: translate(-50%, 4px);
+  width: 230px;
+  padding: 9px 12px 10px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(65, 36, 2, 0.25);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 140ms ease, transform 140ms ease, visibility 0s 140ms;
+}
+.atlas__tip::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 5px); top: 100%;
+  border: 5px solid transparent;
+  border-top-color: var(--ink);
+}
+.atlas__tip-head {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--filament);
+  margin-bottom: 2px;
+}
+.atlas__tip-how, .atlas__tip-progress { display: block; }
+.atlas__tip-progress { margin-top: 4px; opacity: 0.8; font-style: italic; }
+.atlas__tip-progress:empty { display: none; }
+.atlas__garment-wrap:hover .atlas__tip,
+.atlas__garment-wrap:focus-within .atlas__tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+// keep the last chips' tooltips on screen
+.atlas__garment-wrap:last-child .atlas__tip { left: auto; right: -8px; transform: translateY(4px); }
+.atlas__garment-wrap:last-child:hover .atlas__tip,
+.atlas__garment-wrap:last-child:focus-within .atlas__tip { transform: none; }
+.atlas__garment-wrap:last-child .atlas__tip::after { left: auto; right: 22px; }
+
+// window shopping: a locked outfit shows faintly on the portrait while you look
+.atlas__cat.preview-sunglasses .atlas__wear--sunglasses,
+.atlas__cat.preview-hat .atlas__wear--hat,
+.atlas__cat.preview-lantern .atlas__wear--lantern,
+.atlas__cat.preview-crown .atlas__wear--crown { display: inline; opacity: 0.4; }
 
 @keyframes atlas-zzz {
   0% { opacity: 0; transform: translate(0, 2px); }

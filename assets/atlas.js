@@ -52,6 +52,7 @@
   var crew = store('glownet:cat', {});
   if (typeof crew.name !== 'string' || !crew.name.trim()) crew.name = 'Mocha';
   if (!Array.isArray(crew.wear)) crew.wear = ['scarf'];
+  crew.wear = crew.wear.map(function (id) { return id === 'spyglass' ? 'sunglasses' : id; }); // renamed
   function updateNames() {
     Array.prototype.forEach.call(document.querySelectorAll('.js-cat-name'), function (e) { e.textContent = crew.name; });
     var hit = $('atlas-cat-hit');
@@ -165,13 +166,29 @@
   nodes.forEach(function (n) { regionCount[n.region] = true; });
 
   var quests = [
-    { id: 'landing', name: 'First landing', hint: 'Read any landmark', reward: 'a spyglass', done: exploredCount >= 1 },
+    { id: 'landing', name: 'First landing', hint: 'Read any landmark', reward: 'a pair of sunglasses', done: exploredCount >= 1 },
     { id: 'hopper', name: 'Island hopper', hint: 'Read something on every island', reward: "a captain's hat",
       done: Object.keys(regionCount).every(function (r) { return regionsSeen[r]; }) },
     { id: 'runner', name: 'Route runner', hint: 'Read every stop on one trade route', reward: 'a lantern',
       done: routes.some(function (r) { return r.nodes.every(function (n) { return n.explored; }); }) },
     { id: 'cartographer', name: 'Cartographer', hint: 'Lift the fog from the whole map', reward: 'a crown', done: exploredCount >= total }
   ];
+
+  // How close the reader is to each quest, in words.
+  var regionNames = {};
+  nodes.forEach(function (n) { regionNames[n.region] = n.el.querySelector('.atlas-pin__region').textContent; });
+  var islandsLeft = Object.keys(regionCount).filter(function (r) { return !regionsSeen[r]; })
+    .map(function (r) { return regionNames[r]; });
+  var bestRoute = routes.map(function (r) {
+    return { label: r.label, read: r.nodes.filter(function (n) { return n.explored; }).length, stops: r.nodes.length };
+  }).sort(function (a, b) { return (b.read / b.stops) - (a.read / a.stops) || b.read - a.read; })[0];
+  var progress = {
+    landing: 'You haven\'t read any landmark yet. Any one will do.',
+    hopper: (Object.keys(regionCount).length - islandsLeft.length) + ' of ' + Object.keys(regionCount).length +
+      ' islands visited. Still to visit: ' + islandsLeft.join(', ') + '.',
+    runner: bestRoute ? 'Closest so far: the ' + bestRoute.label + ' route, ' + bestRoute.read + ' of ' + bestRoute.stops + ' stops read.' : '',
+    cartographer: exploredCount + ' of ' + total + ' landmarks explored. ' + (total - exploredCount) + ' still under fog.'
+  };
 
   var questList = $('atlas-quests');
   var seenBadges = store('glownet:quests', []);
@@ -276,9 +293,11 @@
     // The wardrobe. Each piece is a few plain shapes; CSS shows what is worn.
     function wear(id) { return el('g', { 'class': 'atlas__wear atlas__wear--' + id }, body); }
     el('path', { d: 'M' + s(-6) + ' ' + s(4.5) + ' Q0 ' + s(7.5) + ' ' + s(6) + ' ' + s(4.5), 'class': 'atlas__cat-scarf' }, wear('scarf'));
-    var spy = wear('spyglass');
-    el('rect', { x: s(-15), y: s(-0.5), width: s(8), height: s(2.6), rx: 0.8, transform: 'rotate(-18 ' + s(-7) + ' 0)', 'class': 'atlas__brass' }, spy);
-    el('rect', { x: s(-16.5), y: s(-1), width: s(2), height: s(3.6), rx: 0.6, transform: 'rotate(-18 ' + s(-7) + ' 0)', 'class': 'atlas__brass' }, spy);
+    var shades = wear('sunglasses');
+    el('path', { d: 'M' + s(-6.8) + ' ' + s(-0.4) + ' H' + s(6.8), 'class': 'atlas__shades-arm' }, shades);
+    el('rect', { x: s(-4.9), y: s(-1.1), width: s(4.1), height: s(2.9), rx: s(1.1), 'class': 'atlas__shades-lens' }, shades);
+    el('rect', { x: s(0.8), y: s(-1.1), width: s(4.1), height: s(2.9), rx: s(1.1), 'class': 'atlas__shades-lens' }, shades);
+    el('path', { d: 'M' + s(-4.1) + ' ' + s(-0.3) + ' l' + s(1.2) + ' ' + s(-0.5) + ' M' + s(1.6) + ' ' + s(-0.3) + ' l' + s(1.2) + ' ' + s(-0.5), 'class': 'atlas__shades-glint' }, shades);
     var hat = wear('hat');
     el('path', { d: 'M' + s(-5) + ' ' + s(-5.5) + ' Q0 ' + s(-12.5) + ' ' + s(5) + ' ' + s(-5.5) + ' Z', 'class': 'atlas__hat' }, hat);
     el('path', { d: 'M' + s(-4.6) + ' ' + s(-7) + ' H' + s(4.6), 'class': 'atlas__hat-band' }, hat);
@@ -423,7 +442,7 @@
     function dress(list) {
       [g, portraitCat].forEach(function (who) {
         if (!who) return;
-        ['scarf', 'spyglass', 'hat', 'lantern', 'crown'].forEach(function (id) {
+        ['scarf', 'sunglasses', 'hat', 'lantern', 'crown'].forEach(function (id) {
           who.classList.toggle('wear-' + id, list.indexOf(id) !== -1);
         });
       });
@@ -545,7 +564,7 @@
 
   var WARDROBE = [
     { id: 'scarf', label: 'Scarf', quest: null },
-    { id: 'spyglass', label: 'Spyglass', quest: 'landing' },
+    { id: 'sunglasses', label: 'Sunglasses', quest: 'landing' },
     { id: 'hat', label: 'Captain\'s hat', quest: 'hopper' },
     { id: 'lantern', label: 'Lantern', quest: 'runner' },
     { id: 'crown', label: 'Crown', quest: 'cartographer' }
@@ -586,10 +605,29 @@
         }
       });
     } else {
-      b.disabled = true;
+      var q = questById[item.quest];
+      var wrap = document.createElement('span');
+      wrap.className = 'atlas__garment-wrap';
+      var tip = document.createElement('span');
+      tip.className = 'atlas__tip';
+      tip.id = 'atlas-tip-' + item.id;
+      tip.setAttribute('role', 'tooltip');
+      tip.innerHTML = '<b class="atlas__tip-head"></b><span class="atlas__tip-how"></span><span class="atlas__tip-progress"></span>';
+      tip.querySelector('.atlas__tip-head').textContent = 'Locked';
+      tip.querySelector('.atlas__tip-how').textContent = 'Complete the “' + q.name + '” quest: ' + q.hint.toLowerCase() + '.';
+      tip.querySelector('.atlas__tip-progress').textContent = progress[q.id] || '';
       b.classList.add('is-locked');
-      b.title = 'Complete the “' + questById[item.quest].name + '” quest to unlock';
-      b.setAttribute('aria-label', item.label + ' (locked: complete the ' + questById[item.quest].name + ' quest)');
+      b.setAttribute('aria-disabled', 'true');
+      b.setAttribute('aria-describedby', tip.id);
+      var preview = function (on) { if (portraitCat) portraitCat.classList.toggle('preview-' + item.id, on); };
+      b.addEventListener('mouseenter', function () { preview(true); });
+      b.addEventListener('mouseleave', function () { preview(false); });
+      b.addEventListener('focus', function () { preview(true); });
+      b.addEventListener('blur', function () { preview(false); });
+      b.addEventListener('click', function () { cat.say('Not yet! We need the “' + q.name + '” quest first.', 2600); });
+      wrap.appendChild(b);
+      wrap.appendChild(tip);
+      b = wrap;
     }
     wardrobe.appendChild(b);
   });
