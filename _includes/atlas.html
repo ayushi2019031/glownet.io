@@ -14,11 +14,27 @@
 {%- assign garden_items = site.musings | sort: "date" -%}
 {%- assign islands = "workshop,papers-a,papers-b,papers-c,garden" | split: "," -%}
 
+<!-- the page's sky: the visitor's weather, painted by assets/atlas-weather.js -->
+<div class="atlas-weather" id="atlas-weather" aria-hidden="true"><i></i><i></i></div>
+
 <section class="atlas" aria-labelledby="atlas-title">
   <div class="atlas__head">
     <div>
       <h1 id="atlas-title" class="atlas__title">The Glownet Atlas</h1>
       <p class="atlas__hint">Every piece of writing is a landmark. Fog lifts from every place you read, and the land you've read becomes yours. Point at a landmark and <span class="js-cat-name">Mocha</span> the cat will walk you there.</p>
+      <div class="atlas__sky" id="atlas-sky" hidden>
+        <span class="atlas__sky-icon" id="atlas-sky-icon" aria-hidden="true"></span>
+        <span id="atlas-sky-label" aria-live="polite">Checking the sky…</span>
+        <button type="button" class="atlas__sky-locate" id="atlas-sky-locate" hidden>use my exact location</button>
+        <span class="atlas__sky-toggle" id="atlas-sky-toggle" role="group" aria-label="Background weather">
+          <button type="button" data-sky="auto" aria-pressed="true">Live</button>
+          <button type="button" data-sky="sunny" aria-pressed="false"><span aria-hidden="true">&#9728;&#xFE0E;</span> Sunny</button>
+          <button type="button" data-sky="rainy" aria-pressed="false"><span aria-hidden="true">&#9730;&#xFE0E;</span> Rainy</button>
+          <button type="button" data-sky="snowy" aria-pressed="false"><span aria-hidden="true">&#10052;&#xFE0E;</span> Snowy</button>
+          <button type="button" data-sky="cloudy" aria-pressed="false"><span aria-hidden="true">&#9729;&#xFE0E;</span> Cloudy</button>
+          <button type="button" data-sky="off" aria-pressed="false">Off</button>
+        </span>
+      </div>
     </div>
     <div class="atlas__log" id="atlas-log" aria-live="polite">
       <span class="atlas__log-rank" id="atlas-log-rank">Stowaway</span>
@@ -295,3 +311,4 @@
 </section>
 
 <script defer src="{{ "/assets/atlas.js" | relative_url }}"></script>
+<script defer src="{{ "/assets/atlas-weather.js" | relative_url }}"></script>

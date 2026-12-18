@@ -654,4 +654,19 @@
   });
   input.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeRename(); renameBtn.focus(); } });
   $('atlas-crew').hidden = false;
+
+  // The cat remarks on the visitor's weather once per visit (see atlas-weather.js).
+  var remarked = false;
+  document.addEventListener('atlas:sky', function (e) {
+    if (remarked) return;
+    remarked = true;
+    var w = e.detail, where = w.precise ? 'where you are' : 'around ' + w.place;
+    var lines = {
+      sunny: w.night ? 'Clear skies ' + where + '. Good night for stargazing.' : 'Sunny ' + where + '! Sunglasses on.',
+      rainy: 'Rainy ' + where + '. Perfect reading weather.',
+      snowy: 'Snow ' + where + '! I\'ll keep my paws warm.',
+      cloudy: 'Grey skies ' + where + '. Cosy.'
+    };
+    setTimeout(function () { cat.say(lines[w.kind], 3800); }, 1500);
+  });
 })();
