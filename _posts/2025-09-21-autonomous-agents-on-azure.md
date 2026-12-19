@@ -21,7 +21,7 @@ Keep reading to get a quick understanding of concepts and all resources you can 
 
 ---
 
-# What Are AI Agents?
+## What Are AI Agents?
 
 **In simple terms:**  
 > **AI Agents = LLM Model + Action + Knowledge Base**
@@ -30,7 +30,7 @@ That’s the most concise way to define an AI Agent.
 
 An **AI Agent** uses a **Large Language Model (LLM)** to understand natural language, can **perform actions** through tools or APIs, and relies on a **knowledge base** to make its responses contextually accurate and grounded.
 
-## Example: Multi-Agent System in a Company
+### Example: Multi-Agent System in a Company
 
 Imagine a company building an internal solution that automatically detects and fixes issues in its software systems.  
 Because the system is complex, the company employs **multiple specialized AI Agents**, each responsible for a particular task — such as diagnosis, remediation, documentation, or communication.
@@ -45,7 +45,7 @@ These agents draw knowledge from:
 Before taking any critical action (like system restarts or data deletions), the system **asks the end user for explicit permission**, thus ensuring safety and accountability.
 
 
-## Evaluation and Safety of Agents
+### Evaluation and Safety of Agents
 
 As part of the company’s internal audit process, every Agentic AI system must pass automated evaluations for:  
 - **Safety**:  ensuring no harmful or destructive behavior  
@@ -57,7 +57,7 @@ These evaluations ensure that the agents operate responsibly and can be trusted 
 
 ---
 
-# Platforms to Build AI Agents on Azure
+## Platforms to Build AI Agents on Azure
 
 Azure offers a complete ecosystem for building AI Agents — from **no-code** tools for business users to **developer-centric frameworks** for advanced multi-agent systems.  
 All you need is an **idea** and the **drive to build**.
@@ -68,7 +68,7 @@ All you need is an **idea** and the **drive to build**.
 | Custom logic and integrations with Copilot | **Microsoft 365 Agents SDK** | Professional developers |
 | Advanced, scalable, multi-agent systems | **Azure AI Foundry + Semantic Kernel** | AI/ML engineers and developers |
 
-## Copilot Studio For Business Users
+### Copilot Studio For Business Users
 
 For business users with little or no coding experience, **Copilot Studio** provides an intuitive, no-code way to build agents directly within **Microsoft 365 Copilot Chat**.  
 These **declarative agents** can automate everyday tasks, streamline workflows, and boost productivity — all with minimal IT involvement.
@@ -78,7 +78,7 @@ When users are comfortable with **low-code tools** like **Microsoft Power Platfo
 Such agents can extend the capabilities of Microsoft 365 Copilot or bring AI-powered automation into channels like **Microsoft Teams**, **Slack**, **Messenger**.
 
 
-## Microsoft 365 Agents SDK For Professional Developers
+### Microsoft 365 Agents SDK For Professional Developers
 
 When organizations need **advanced custom extensions** to Microsoft 365 Copilot, developers can use the **Microsoft 365 Agents SDK**.  
 This SDK offers programmatic control, allowing professional developers to:
@@ -89,7 +89,7 @@ This SDK offers programmatic control, allowing professional developers to:
 This is ideal for scenarios requiring fine-grained control, external integrations, or custom business workflows.
 
 
-## Azure AI Foundry For Complex, Scalable Agents
+### Azure AI Foundry For Complex, Scalable Agents
 
 For full-stack agentic development, Azure provides the **Foundry Agent Service**, a developer-first platform that allows integration with:
 - **Azure AI Services** (for language, vision, and speech)
@@ -103,17 +103,17 @@ Azure’s agentic ecosystem ensures there’s a path for everyone — from **cit
 
 ---
 
-# Overall Architecture of Azure AI Foundry
+## Overall Architecture of Azure AI Foundry
 
 In this blog, we will cover the overall concepts and architecture, and for step by step how to -  you can refer to the official documentation shared by Azure:  [Building agents on AI Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/agents/quickstart?pivots=ai-foundry-portal)
 
-## An Overview on Agents 
+### An Overview on Agents 
 
 An *agent* isn’t just a chat interface, it’s a **modular system** that combines reasoning, memory, and action into a single programmable entity. You can think of an agent as a **microservice powered by intelligence**:  
 it listens, reasons, takes actions, and learns from its environment,  all within a controlled runtime that integrates seamlessly with other Azure services.
 
 
-### Key Concepts
+#### Key Concepts
 
 An **Agent** in Azure AI Foundry is composed of three main building blocks: the **LLM Model**, **Tools**, and a **Knowledge Base**. Together, they define the agent’s reasoning, capabilities, and contextual awareness.
 
@@ -126,7 +126,7 @@ An **Agent** in Azure AI Foundry is composed of three main building blocks: the 
 
 Azure AI Foundry also supports **Connected Agents**, enabling multi-agent architectures without custom orchestration code, where the main agent can delegate tasks to specialized agents dynamically.
 
-### Agent Identity & API Access
+#### Agent Identity & API Access
 
 Every agent created in Foundry has a **unique Agent ID**, which serves as its identity across the platform.  
 This **Agent ID** can be used programmatically to:
@@ -135,7 +135,7 @@ This **Agent ID** can be used programmatically to:
 - **Run or test agents** using Azure SDKs or REST APIs  
 - **Integrate agents** with other Foundry services, pipelines, or evaluation workflows 
 
-## What are Threads and Runs? 
+### What are Threads and Runs? 
 In Azure AI Foundry, **threads** represent the *conversational or execution context* of an agent.  
 Every interaction, whether it’s a user query, a tool invocation, or a multi-turn conversation happens inside a **thread**.
 
@@ -152,7 +152,7 @@ Each thread can contain multiple **runs**, and each run represents a single exec
 This structure lets developers resume, inspect, or replay an agent’s reasoning, hence making debugging and evaluation much easier.
 
 
-### Utility of Threads in Multi-Agent Systems and Production
+#### Utility of Threads in Multi-Agent Systems and Production
 
 When working with connected agents, each agent typically has its own thread, enabling clear separation of context.
 The orchestrator agent may spawn or coordinate multiple threads across different agents to complete a complex workflow.
@@ -173,7 +173,7 @@ These are features of threads in **Production**.
 
 Just like agents, each thread in Foundry has a **unique Thread ID**, which can be used programmatically to fetch or update its state.
 
-## How do Threads, Runs and Messages come together?
+### How do Threads, Runs and Messages come together?
 
 A **message** is the fundamental communication unit inside a thread.  
 Messages can come from:
@@ -192,7 +192,7 @@ When a new message is received, the agent starts a **run** to process that input
 
 Each run is tracked individually for **traceability** and **evaluation**, making it easy to inspect how a particular response was generated.
 
-### Putting It All Together
+#### Putting It All Together
 
 Here’s how these components interact during a typical user request:
 
@@ -207,7 +207,7 @@ Here’s how these components interact during a typical user request:
 *Figure 1: How Agents, Threads, Messages and Runs work*
 
 
-## Deployment And Scalability Behind The Scenes 
+### Deployment And Scalability Behind The Scenes 
 
 
 - **Fully Managed by Azure** — Agents and threads run in a managed compute fabric; no manual provisioning of VMs, containers, or scaling rules is needed.
@@ -224,11 +224,11 @@ Here’s how these components interact during a typical user request:
 Azure AI Foundry provides a **serverless-style runtime** for AI Agents — combining **managed compute**, **elastic scaling**, **observability**, and **secure deployment pipelines** so you can move seamlessly from prototype to enterprise-scale production.
 
 ---
-# AI Foundry Specific Concepts To Explore
+## AI Foundry Specific Concepts To Explore
 
 Once you understand how agents work conceptually, it’s important to get familiar with the key building blocks of **Azure AI Foundry’s infrastructure** — these define *where* your agents live, *who* can access them, and *how* they interact with deployed models.
 
-## Hub vs. Project
+### Hub vs. Project
 
 - **Hub** – Think of it as the *root workspace* or *organizational boundary* in Azure AI Foundry.  
   A hub can host multiple projects and serves as the central governance layer for access control, resource sharing, and model management.  
@@ -240,7 +240,7 @@ Once you understand how agents work conceptually, it’s important to get famili
 
 This separation of *hub* and *project* allows you to structure large-scale deployments — one hub per organization or business unit, and projects per product, feature, or use case.
 
-## Role-Based Access Control (RBAC)
+### Role-Based Access Control (RBAC)
 
 Azure AI Foundry integrates tightly with **Azure RBAC** to manage permissions and enforce data security.  
 You can define who has access to view, edit, or deploy agents across hubs and projects.
@@ -250,7 +250,7 @@ Common roles include:
 - **Contributor** – Can create, edit, and test agents within assigned projects.  
 - **Owner / Admin** – Full permissions to manage access policies, model connections, and compute resources.  
 
-## Model Deployment and Connections
+### Model Deployment and Connections
 
 Agents in Foundry can use models hosted on:
 - **Azure OpenAI Service** – For GPT-based reasoning, embeddings, and completions.  
@@ -264,7 +264,7 @@ When deploying, Foundry handles:
 - **Scaling** – Compute autoscaling is managed by Azure, so your deployments stay responsive under load.  
 - **Networking** – Agents and model endpoints can be secured using **Private Endpoints**, **VNETs**, and **Microsoft Entra ID** for authentication.
 
-## Evaluation Integration
+### Evaluation Integration
 
 Every deployed agent can be linked with **evaluation pipelines** to monitor *Groundedness, Coherence, Tool Call Accuracy, Latency and response quality.
 
@@ -272,7 +272,7 @@ This continuous evaluation loop helps maintain agent reliability as you iterate 
 
 ---
 
-# Resources to learn about Azure AI Foundry
+## Resources to learn about Azure AI Foundry
 
 
 **Public Documentation**: These are official **Microsoft**'s documentation, along with sample codes which you can try out. 
@@ -301,7 +301,7 @@ This continuous evaluation loop helps maintain agent reliability as you iterate 
 - [Microsoft Developer Blogs](https://devblogs.microsoft.com/)
 
 
-# Conclusion
+## Conclusion
 And with this blog, we have got a quick understanding on building AI agents on Azure, and the list of resources to go through. 
 
 In the next part of this blog series - we will take a use case of how to evaluate a multi-agentic AI flow on AI foundry, which is a project I have personally worked on as a part of Microsoft's Global Hackathon. 

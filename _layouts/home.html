@@ -7,9 +7,9 @@ layout: default
     <h1 class="hero__thesis">Exploring the tools and experiments behind AI.</h1>
     <p class="hero__intro">I'm Ayushi — a software engineer at Microsoft who spends her spare time picking apart agents, GPUs, and generative models to see how they tick.</p>
     <div class="hero__links">
-      <a class="pill pill--filled" href="{{ "/public-files/Ayushi_Jain_Resume.pdf" | relative_url }}" target="_blank" rel="noopener">Résumé</a>
-      <a class="pill" href="https://github.com/ayushi2019031" target="_blank" rel="noopener">GitHub</a>
-      <a class="pill" href="https://linkedin.com/in/ayushi31" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="pill pill--filled" href="{{ "/public-files/Ayushi_Jain_Resume.pdf" | relative_url }}" target="_blank" rel="noopener">Résumé<span class="sr-only"> (opens in new tab)</span></a>
+      <a class="pill" href="https://github.com/ayushi2019031" target="_blank" rel="noopener">GitHub<span class="sr-only"> (opens in new tab)</span></a>
+      <a class="pill" href="https://linkedin.com/in/ayushi31" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in new tab)</span></a>
       <a class="pill" href="mailto:{{ site.email }}">Email</a>
     </div>
   </div>
@@ -52,7 +52,7 @@ layout: default
   {%- for post in visible_posts -%}
   <article class="entry">
     <div class="entry__tile">
-      <svg viewBox="0 0 40 40"><use href="#g-{{ post.glyph | default: 'paper' }}"></use></svg>
+      <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#g-{{ post.glyph | default: 'paper' }}"></use></svg>
     </div>
     <div class="entry__body">
       <h3 class="entry__title"><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
@@ -79,7 +79,7 @@ layout: default
   {%- for paper in sorted_research -%}
   <article class="entry">
     <div class="entry__tile">
-      <svg viewBox="0 0 40 40"><use href="#g-{{ paper.glyph | default: 'paper' }}"></use></svg>
+      <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#g-{{ paper.glyph | default: 'paper' }}"></use></svg>
     </div>
     <div class="entry__body">
       <h3 class="entry__title"><a href="{{ paper.url | relative_url }}">{{ paper.title | escape }}</a></h3>

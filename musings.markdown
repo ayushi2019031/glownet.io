@@ -13,7 +13,7 @@ permalink: /musings/
 
 <article class="entry">
   <div class="entry__tile">
-    <svg viewBox="0 0 40 40"><use href="#g-{{ musing.glyph | default: 'paper' }}"></use></svg>
+    <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#g-{{ musing.glyph | default: 'paper' }}"></use></svg>
   </div>
   <div class="entry__body">
     <h3 class="entry__title"><a href="{{ musing.url | relative_url }}">{{ musing.title | escape }}</a></h3>

@@ -63,6 +63,8 @@ At a high level, Transformer models come in three flavors. Knowing which one you
 
 <div class = "mermaid">
 flowchart TD
+  accTitle: Quick chooser for LLM classification architectures
+  accDescr: Three options. Encoder-only, DeBERTa-v3 with a small head, for fast, reliable classification on short or medium texts. Decoder-only with LoRA or QLoRA, using label tokens or a small head, when you also use the LLM for generation and want one model for both. Encoder-decoder, FLAN-T5, when you prefer text-to-text tasks and instruction-tuned checkpoints.
   A[Quick Chooser]
 
   A --> B[Encoder-only: DeBERTa-v3 + small head]
@@ -182,6 +184,8 @@ Classifying *legal case outcomes* using retrieved precedents for context.
 
 <div class='mermaid'>
 flowchart LR
+  accTitle: How each architecture turns input text into a class
+  accDescr: Encoder-only: input text goes through the encoder to a CLS or pooled vector, then a classifier head. Decoder-only: prompt plus input goes through a causal language model decoder to next tokens, which are mapped to labels or fed to a head on the hidden states to give a class. Encoder-decoder: input text goes through the encoder and decoder to label tokens, which give the class.
   subgraph Enc[Encoder-only]
     A[Input text] --> E[Encoder]
     E --> H["CLS / pooled vec"]

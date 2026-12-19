@@ -45,7 +45,7 @@ excerpt: "An in-depth guide to understanding how different GAN architectures wor
 
 ---
 
-# Reference Papers
+## Reference Papers
 
 1. **Goodfellow, I. et al. (2014)** — *Generative Adversarial Nets*.  
    Advances in Neural Information Processing Systems (NeurIPS). [Paper](https://arxiv.org/abs/1406.2661)  
@@ -68,7 +68,7 @@ excerpt: "An in-depth guide to understanding how different GAN architectures wor
 10. **Arjovsky, M., Chintala, S., & Bottou, L. (2017)** — *Wasserstein GAN (WGAN)*.  
     ICML. [Paper](https://arxiv.org/abs/1701.07875)
 
-# Fundamental Idea that powers all GANs
+## Fundamental Idea that powers all GANs
 
 Imagine an artist so skilled they can create fake paintings that are nearly indistinguishable from real ones. Now imagine that artist is an algorithm and they’re in a constant game against a detective whose only job is to spot the fakes. This is the fundamental idea behind **Generative Adversarial Networks**, or **GANs**.
 
@@ -82,7 +82,7 @@ These two networks are trained in a **zero-sum game** where the generator is con
 
 ---
 
-# The Many Ways a GAN Learns to Dream
+## The Many Ways a GAN Learns to Dream
 
 All GANs are built on the same foundational idea: a Generator that learns to produce data and a Discriminator that learns to detect fake data. But different GANs vary significantly across **five key dimensions**, each tailored to solve specific challenges or expand capabilities.
 
@@ -91,7 +91,7 @@ All GANs are built on the same foundational idea: a Generator that learns to pro
 - Training Stability and Regularization
 - Latent Space Design and Manipulation  
 
-## Diversity in Supervision and Conditioning
+### Diversity in Supervision and Conditioning
 
 Not all **GANs** dream in the same way. Some create freely from **noise**, while others need a **hint**, a **guide**, or a **map**.  
 The **level of supervision** and the **type of conditioning** define how much *control* we have over what a GAN imagines.  
@@ -109,7 +109,7 @@ Below are the major ways **GANs** differ in how they are guided and constrained 
 
 > This axis defines how much *control* we have over the output generation.
 
-## Loss Function
+### Loss Function
 
 This is one of the most common areas where GANs differ. The loss function determines how the Generator and Discriminator learn.
 
@@ -121,7 +121,7 @@ In a good training run, their losses weave together in balance - not collapsing,
 
 Here we discuss about some common GAN Loss functions. 
 
-###  Summary Table: GAN Loss Functions
+####  Summary Table: GAN Loss Functions
 
 <div class="table-wrap">
   <table class="gan-table">
@@ -214,7 +214,7 @@ Here we discuss about some common GAN Loss functions.
   </table>
 </div>
 
-## Architectural Variants
+### Architectural Variants
 
 The architecture of a **GAN** isn’t just an implementation detail — it defines the *language of imagination* the model speaks.  
 Some networks focus on **fine textures**, others on **global structure**.  
@@ -268,7 +268,7 @@ The **Generator** and **Discriminator** evolve into specialized artists, dependi
 > Architectural choices affect the model's capacity and how well it learns structure and detail.
 
 
-## Training Stability & Regularization
+### Training Stability & Regularization
 
 Training a GAN is like walking a tightrope. The generator wants to fool the discriminator, and the discriminator wants to catch every fake—but if one gets too good too fast, the other collapses. That’s why researchers have developed clever techniques to balance this adversarial game and prevent instability, mode collapse, or dead gradients.
 <style>
@@ -407,7 +407,7 @@ Training a GAN is like walking a tightrope. The generator wants to fool the disc
 > These techniques improve convergence and reduce common training pitfalls.
 
 
-## Latent Space Design & Manipulation
+### Latent Space Design & Manipulation
 
 Some GANs are designed to give interpretable and editable latent representations. 
 In a **GAN**, the *latent space* sits **right at the input of the Generator**.  
@@ -462,7 +462,7 @@ the internal canvas from which the Generator paints its ideas into reality.
 
 
 
-### GANs Based on Latent Space Design
+#### GANs Based on Latent Space Design
 
 <div style="overflow-x: auto; border-radius: 12px; box-shadow: 0 0 12px rgba(255,255,255,0.08); margin: 1.5rem 0;">
 <table style="min-width: 900px; border-collapse: collapse; width: 100%; font-size: 0.95rem;">
@@ -523,7 +523,7 @@ the internal canvas from which the Generator paints its ideas into reality.
 ---
 > These approaches enhance semantic control and interpolation in the latent space.
 
-# Final Thoughts
+## Final Thoughts
 
 GANs have completely reshaped how we think about **creativity in AI**.  
 At their heart, they are not just algorithms; they are a dialogue.  
