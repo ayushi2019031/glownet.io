@@ -3,7 +3,8 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Karla:wght@400;500&display=swap');
 
-:root {
+// the day palette
+@mixin day-palette {
   --paper:        #FAEEDA;
   --paper-raised: #FDF7EC;
   --ink:          #412402;
@@ -19,6 +20,10 @@
   --sage:         #D8DCAE;
   --fog:          #DCD3C6;
 
+}
+
+:root {
+  @include day-palette;
   --measure: 68ch;
   --column: min(46rem, 100% - 3rem);
   --column-wide: min(52rem, 100% - 3rem);
@@ -45,12 +50,15 @@
   --fog:          #5B4B3A;
 }
 
+// System dark mode, except where the page has been told it's daytime (the atlas, by the visitor's clock)
 @media (prefers-color-scheme: dark) {
-  :root { @include night-palette; }
+  :root:not(.is-day) { @include night-palette; }
 }
 
-// Atlas at night: set in _includes/head.html from the visitor's clock (7pm to 6am) or the Night mode toggle
+// The atlas follows the visitor's clock: _includes/head.html sets is-night (7pm to 6am) or is-day,
+// and the Night mode toggle flips them for the current visit.
 html.is-night { @include night-palette; color-scheme: dark; }
+html.is-day { @include day-palette; color-scheme: light; }
 
 // ---------------------------------------------------------------- base
 
@@ -998,7 +1006,7 @@ a:hover { color: var(--ink); }
   .atlas__beam { opacity: 0.45; }
   .atlas__grain { opacity: 0.25; }
 }
-@media (prefers-color-scheme: dark) { @include atlas-night-map; }
+@media (prefers-color-scheme: dark) { html:not(.is-day) { @include atlas-night-map; } }
 html.is-night { @include atlas-night-map; }
 
 @keyframes atlas-sweep   { to { transform: rotate(360deg); } }
@@ -1405,7 +1413,7 @@ html.is-night { @include atlas-night-map; }
 .atlas-weather i { position: absolute; display: block; will-change: transform; }
 
 // clear night: a moon where the sun sits, a soft halo, and a sky full of stars (some twinkle).
-// Used when the live weather says it's night, and by Night mode.
+// Shown whenever the atlas is in night mode.
 @mixin sky-clear-night {
   background:
     radial-gradient(circle at 90% 6%, #F3E6C8 0 15px, rgba(243, 230, 200, 0.5) 16px, rgba(220, 225, 240, 0.14) 12%, transparent 34%),
@@ -1476,7 +1484,6 @@ html.is-night .atlas__by-night { display: inline; }
   mask-image: radial-gradient(circle, #000 4%, transparent 55%);
   animation: sky-turn 120s linear infinite;
 }
-.atlas-weather--clear.is-night { @include sky-clear-night; }
 html.is-night .atlas-weather--clear { @include sky-clear-night; }
 
 // rainy: two sheets of rain at different speeds, under a cool tint
@@ -1543,7 +1550,7 @@ html.is-night .atlas-weather--clear { @include sky-clear-night; }
       radial-gradient(ellipse 260px 70px at 46% 66%, rgba(6, 6, 12, 0.35), transparent 70%);
   }
 }
-@media (prefers-color-scheme: dark) { @include atlas-night-weather; }
+@media (prefers-color-scheme: dark) { html:not(.is-day) { @include atlas-night-weather; } }
 html.is-night { @include atlas-night-weather; }
 
 @keyframes sky-turn { to { transform: rotate(360deg); } }

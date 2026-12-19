@@ -26,15 +26,19 @@
   function read(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
   function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
 
-  var painted = { kind: 'off', night: false };
-  function paint(kind, night) {
-    painted = { kind: kind, night: !!night };
-    layer.className = 'atlas-weather' + (kind && kind !== 'off' ? ' atlas-weather--' + kind : '') + (night ? ' is-night' : '');
-    var dark = night || document.documentElement.classList.contains('is-night');
-    icon.textContent = kind === 'clear' && dark ? '☾︎' : (ICONS[kind] || '');
+  // Day or night is the page's, from the visitor's clock (see _includes/head.html), not the forecast's.
+  var isNight = function () { return document.documentElement.classList.contains('is-night'); };
+  var painted = 'off', lastLive = null;
+  function paint(kind) {
+    painted = kind;
+    layer.className = 'atlas-weather' + (kind && kind !== 'off' ? ' atlas-weather--' + kind : '');
+    icon.textContent = kind === 'clear' && isNight() ? '☾︎' : (ICONS[kind] || '');
   }
-  // Night mode switched (see the toggle in _includes/atlas.html): swap the sun and moon icon.
-  document.addEventListener('atlas:night', function () { paint(painted.kind, painted.night); });
+  // Day and night switched (the toggle, or the clock passing 7pm / 6am): swap the icon and the words.
+  document.addEventListener('atlas:night', function () {
+    paint(painted);
+    if (current === 'auto' && lastLive) label.textContent = describe(lastLive.kind, lastLive.where);
+  });
 
   // WMO weather codes, folded into four skies.
   function kindFor(code) {
@@ -56,8 +60,8 @@
 
   function weatherAt(lat, lon) {
     return getJSON('https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(2) + '&longitude=' + lon.toFixed(2) +
-      '&current=weather_code,is_day').then(function (d) {
-      return { kind: kindFor(d.current.weather_code), night: d.current.is_day === 0 };
+      '&current=weather_code').then(function (d) {
+      return { kind: kindFor(d.current.weather_code) };
     });
   }
 
@@ -68,15 +72,16 @@
     return tz.split('/').pop().replace(/_/g, ' ');
   }
 
-  function describe(kind, place, night) {
-    var words = { clear: night ? 'Clear night' : 'Clear skies', rainy: 'Rainy', snowy: 'Snowy', cloudy: 'Cloudy' };
+  function describe(kind, place) {
+    var words = { clear: isNight() ? 'Clear night' : 'Clear skies', rainy: 'Rainy', snowy: 'Snowy', cloudy: 'Cloudy' };
     return words[kind] + ' ' + place;
   }
 
   function show(result) {
     result.kind = norm(result.kind);
-    paint(result.kind, result.night);
-    label.textContent = describe(result.kind, result.precise ? 'where you are' : 'around ' + result.place, result.night);
+    paint(result.kind);
+    lastLive = { kind: result.kind, where: result.precise ? 'where you are' : 'around ' + result.place };
+    label.textContent = describe(lastLive.kind, lastLive.where);
     locate.hidden = !!result.precise;
     document.dispatchEvent(new CustomEvent('atlas:sky', { detail: result }));
   }

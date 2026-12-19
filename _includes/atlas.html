@@ -39,19 +39,21 @@
         <span aria-hidden="true">&#9790;&#xFE0E;</span> Night mode
       </button>
       <script>
-        // Night mode: overrides the clock and is remembered; picking what the clock would show goes back to the clock.
+        // Day or night follows the visitor's clock (set in _includes/head.html). The toggle flips it for this
+        // visit only; nothing is saved. When the clock crosses 7pm or 6am, an open page switches by itself.
         (function () {
-          var html = document.documentElement, btn = document.getElementById('atlas-night-toggle'), key = 'glownet:atlas-night';
+          var html = document.documentElement, btn = document.getElementById('atlas-night-toggle');
           var byClock = function () { var h = new Date().getHours(); return h >= 19 || h < 6; };
-          var sync = function () { btn.setAttribute('aria-pressed', html.classList.contains('is-night') ? 'true' : 'false'); };
-          sync();
-          btn.addEventListener('click', function () {
-            var night = !html.classList.contains('is-night');
+          var set = function (night) {
             html.classList.toggle('is-night', night);
-            try { if (night === byClock()) localStorage.removeItem(key); else localStorage.setItem(key, night ? 'on' : 'off'); } catch (e) {}
-            sync();
+            html.classList.toggle('is-day', !night);
+            btn.setAttribute('aria-pressed', night ? 'true' : 'false');
             document.dispatchEvent(new Event('atlas:night'));
-          });
+          };
+          set(html.classList.contains('is-night'));
+          btn.addEventListener('click', function () { set(!html.classList.contains('is-night')); });
+          var last = byClock();
+          setInterval(function () { var now = byClock(); if (now !== last) { last = now; set(now); } }, 60000);
         })();
       </script>
     </div>
