@@ -662,7 +662,7 @@
     remarked = true;
     var w = e.detail, where = w.precise ? 'where you are' : 'around ' + w.place;
     var lines = {
-      sunny: w.night ? 'Clear skies ' + where + '. Good night for stargazing.' : 'Sunny ' + where + '! Sunglasses on.',
+      clear: document.documentElement.classList.contains('is-night') ? 'Clear skies ' + where + '. Good night for stargazing.' : 'Sunny ' + where + '! Sunglasses on.',
       rainy: 'Rainy ' + where + '. Perfect reading weather.',
       snowy: 'Snow ' + where + '! I\'ll keep my paws warm.',
       cloudy: 'Grey skies ' + where + '. Cosy.'

@@ -1,5 +1,5 @@
 // The Glownet Atlas sky: the atlas page wears the visitor's current weather
-// (sunny, rainy, snowy or cloudy) as its background.
+// (clear, rainy, snowy or cloudy) as its background. Clear skies show a sun by day, a moon and stars at night.
 //
 // Privacy: by default the place comes from the browser's time zone
 // (Asia/Kolkata -> Kolkata), not from GPS or an IP lookup. Only if the visitor
@@ -18,22 +18,33 @@
   var current = 'auto';
   var locate = document.getElementById('atlas-sky-locate');
 
-  var ICONS = { sunny: '☀︎', rainy: '☂︎', snowy: '❄︎', cloudy: '☁︎', off: '' };
+  var ICONS = { clear: '☀︎', rainy: '☂︎', snowy: '❄︎', cloudy: '☁︎', off: '' };
+  // 'sunny' was the old name for 'clear': saved choices and cached weather may still say it.
+  var norm = function (k) { return k === 'sunny' ? 'clear' : k; };
   var CACHE_KEY = 'glownet:sky', CHOICE_KEY = 'glownet:sky-choice', HOUR = 3600 * 1000;
 
   function read(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
   function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
 
-  function paint(kind, night) {
-    layer.className = 'atlas-weather' + (kind && kind !== 'off' ? ' atlas-weather--' + kind : '') + (night ? ' is-night' : '');
-    icon.textContent = ICONS[kind] || '';
+  // Day or night is the page's, from the visitor's clock (see _includes/head.html), not the forecast's.
+  var isNight = function () { return document.documentElement.classList.contains('is-night'); };
+  var painted = 'off', lastLive = null;
+  function paint(kind) {
+    painted = kind;
+    layer.className = 'atlas-weather' + (kind && kind !== 'off' ? ' atlas-weather--' + kind : '');
+    icon.textContent = kind === 'clear' && isNight() ? '☾︎' : (ICONS[kind] || '');
   }
+  // Day and night switched (the toggle, or the clock passing 7pm / 6am): swap the icon and the words.
+  document.addEventListener('atlas:night', function () {
+    paint(painted);
+    if (current === 'auto' && lastLive) label.textContent = describe(lastLive.kind, lastLive.where);
+  });
 
   // WMO weather codes, folded into four skies.
   function kindFor(code) {
     if ([71, 73, 75, 77, 85, 86].indexOf(code) !== -1) return 'snowy';
     if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return 'rainy';
-    if (code <= 1) return 'sunny';
+    if (code <= 1) return 'clear';
     return 'cloudy';
   }
 
@@ -49,8 +60,8 @@
 
   function weatherAt(lat, lon) {
     return getJSON('https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(2) + '&longitude=' + lon.toFixed(2) +
-      '&current=weather_code,is_day').then(function (d) {
-      return { kind: kindFor(d.current.weather_code), night: d.current.is_day === 0 };
+      '&current=weather_code').then(function (d) {
+      return { kind: kindFor(d.current.weather_code) };
     });
   }
 
@@ -61,14 +72,16 @@
     return tz.split('/').pop().replace(/_/g, ' ');
   }
 
-  function describe(kind, place, night) {
-    var words = { sunny: night ? 'Clear night' : 'Sunny', rainy: 'Rainy', snowy: 'Snowy', cloudy: 'Cloudy' };
+  function describe(kind, place) {
+    var words = { clear: isNight() ? 'Clear night' : 'Clear skies', rainy: 'Rainy', snowy: 'Snowy', cloudy: 'Cloudy' };
     return words[kind] + ' ' + place;
   }
 
   function show(result) {
-    paint(result.kind, result.night);
-    label.textContent = describe(result.kind, result.precise ? 'where you are' : 'around ' + result.place, result.night);
+    result.kind = norm(result.kind);
+    paint(result.kind);
+    lastLive = { kind: result.kind, where: result.precise ? 'where you are' : 'around ' + result.place };
+    label.textContent = describe(lastLive.kind, lastLive.where);
     locate.hidden = !!result.precise;
     document.dispatchEvent(new CustomEvent('atlas:sky', { detail: result }));
   }
@@ -124,7 +137,7 @@
     b.addEventListener('click', function () { choose(b.getAttribute('data-sky')); });
   });
 
-  var saved = read(CHOICE_KEY);
+  var saved = norm(read(CHOICE_KEY));
   choose(buttons.some(function (b) { return b.getAttribute('data-sky') === saved; }) ? saved : 'auto');
   sky.hidden = false;
 })();
