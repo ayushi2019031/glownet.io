@@ -1500,20 +1500,6 @@ a:hover { color: var(--ink); }
 
 // ---------------------------------------------------------------- a11y
 
-.skip-link {
-  position: absolute;
-  left: 1rem;
-  top: -100px;
-  z-index: 100;
-  padding: 0.5rem 1rem;
-  border-radius: 4px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-.skip-link:focus { top: 1rem; }
-
 // nav links: keep the hit area at least 24px tall (WCAG 2.5.8)
 .masthead__nav a { display: inline-block; min-height: 24px; line-height: 24px; }
 
