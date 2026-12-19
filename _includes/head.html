@@ -2,12 +2,12 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {%- if page.url == "/about/" %}
+  {%- if page.url == "/atlas/" %}
   <script>
-    // About at night: dark palette and a night sky from 7pm to 6am on the visitor's own clock,
+    // Atlas at night: the night palette from 7pm to 6am on the visitor's own clock,
     // unless they've picked day or night with the toggle (remembered in localStorage).
     (function () {
-      var pick = null; try { pick = localStorage.getItem('glownet:about-night'); } catch (e) {}
+      var pick = null; try { pick = localStorage.getItem('glownet:atlas-night'); } catch (e) {}
       var h = new Date().getHours();
       var night = pick === 'on' ? true : pick === 'off' ? false : (h >= 19 || h < 6);
       if (night) document.documentElement.classList.add('is-night');
