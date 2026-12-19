@@ -887,6 +887,14 @@ a:hover { color: var(--ink); }
 .atlas-pin--west.is-active .atlas-pin__label { transform: translateX(-12%) translateY(0); }
 .atlas-pin--north .atlas-pin__label { bottom: auto; top: 10px; }
 
+// the lighthouse links to About: a hit area over the tower, card opening below
+.atlas-lighthouse { position: absolute; z-index: 2; border-radius: 6px; text-decoration: none; }
+.atlas-lighthouse .atlas-pin__label { left: 50%; bottom: auto; top: calc(100% + 8px); }
+.atlas-lighthouse:hover .atlas-pin__label,
+.atlas-lighthouse:focus-visible .atlas-pin__label { opacity: 1; transform: translateX(-50%) translateY(0); }
+.atlas__map:has(.atlas-lighthouse:hover, .atlas-lighthouse:focus-visible) .atlas__lamp { fill: var(--paper-raised); }
+.atlas__map:has(.atlas-lighthouse:hover, .atlas-lighthouse:focus-visible) .atlas__beam { opacity: 0.7; }
+
 // quest toast
 .atlas__toast {
   position: absolute;

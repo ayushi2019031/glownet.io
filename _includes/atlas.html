@@ -226,6 +226,15 @@
 
     <div class="atlas__toast" id="atlas-toast" role="status" hidden></div>
 
+    <!-- the lighthouse is the keeper's house: it links to About, and stays out of the explored count and quests -->
+    <a class="atlas-lighthouse" href="{{ "/about/" | relative_url }}" style="left: 55%; top: 17.7%; width: 4.4%; height: 9.8%;">
+      <span class="atlas-pin__label">
+        <span class="atlas-pin__region">The Lighthouse</span>
+        <span class="atlas-pin__title">About the keeper</span>
+        <span class="atlas-pin__dek">A little about the person who tends the lamp.</span>
+      </span>
+    </a>
+
     {%- if garden_items.size > 0 %}
     <button type="button" class="atlas__bottle" id="atlas-bottle" style="left: 60.6%; top: 44%;" aria-label="Open the message in a bottle" aria-expanded="false" aria-controls="atlas-note">
       <svg viewBox="0 0 30 30" aria-hidden="true">
