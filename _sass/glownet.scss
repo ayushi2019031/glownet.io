@@ -27,24 +27,30 @@
   --body: 'Karla', system-ui, -apple-system, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper:        #211405;
-    --paper-raised: #2E1D08;
-    --ink:          #FAEEDA;
-    --ink-body:     #E8D3AE;
-    --ink-soft:     #CDA465;
-    --filament:     #EF9F27;
-    --on-filament:  #211405;
-    --focus-ring:   #EF9F27;
-    --tile:         #5A3608;
-    --ember:        #4A1B0C;
-    --ember-ink:    #F5C4B3;
-    --sea:          #170D02;
-    --sage:         #3C3F1F;
-    --fog:          #5B4B3A;
-  }
+// the night palette: used by the system dark mode, and by the About page at night
+@mixin night-palette {
+  --paper:        #211405;
+  --paper-raised: #2E1D08;
+  --ink:          #FAEEDA;
+  --ink-body:     #E8D3AE;
+  --ink-soft:     #CDA465;
+  --filament:     #EF9F27;
+  --on-filament:  #211405;
+  --focus-ring:   #EF9F27;
+  --tile:         #5A3608;
+  --ember:        #4A1B0C;
+  --ember-ink:    #F5C4B3;
+  --sea:          #170D02;
+  --sage:         #3C3F1F;
+  --fog:          #5B4B3A;
 }
+
+@media (prefers-color-scheme: dark) {
+  :root { @include night-palette; }
+}
+
+// About at night: set in _includes/head.html from the visitor's own clock (7pm to 6am)
+html.is-night { @include night-palette; color-scheme: dark; }
 
 // ---------------------------------------------------------------- base
 
@@ -324,6 +330,42 @@ a:hover { color: var(--ink); }
 .site-footer .wrapper { width: var(--column); margin-inline: auto; }
 
 // ---------------------------------------------------------------- about page
+
+// About at night: a quiet sky behind the page, stars and a crescent moon
+html.is-night body::before,
+html.is-night body::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+}
+html.is-night body::before {
+  inset: 0;
+  background:
+    radial-gradient(1.2px 1.2px at 8% 14%, rgba(250, 238, 218, 0.85), transparent),
+    radial-gradient(1px 1px at 22% 32%, rgba(250, 238, 218, 0.6), transparent),
+    radial-gradient(1.4px 1.4px at 35% 9%, rgba(250, 238, 218, 0.8), transparent),
+    radial-gradient(1px 1px at 47% 24%, rgba(250, 238, 218, 0.55), transparent),
+    radial-gradient(1.3px 1.3px at 63% 6%, rgba(250, 238, 218, 0.75), transparent),
+    radial-gradient(1px 1px at 72% 30%, rgba(250, 238, 218, 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 91% 22%, rgba(250, 238, 218, 0.8), transparent),
+    radial-gradient(1px 1px at 13% 52%, rgba(250, 238, 218, 0.45), transparent),
+    radial-gradient(1.2px 1.2px at 95% 48%, rgba(250, 238, 218, 0.55), transparent),
+    radial-gradient(1px 1px at 4% 78%, rgba(250, 238, 218, 0.4), transparent),
+    radial-gradient(1.2px 1.2px at 97% 74%, rgba(250, 238, 218, 0.45), transparent),
+    linear-gradient(to bottom, rgba(40, 50, 90, 0.35), transparent 60%);
+  animation: about-twinkle 6s ease-in-out infinite alternate;
+}
+html.is-night body::after {
+  top: 96px;
+  right: 7%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  box-shadow: -11px 7px 0 0 #F3E6C8;
+  filter: drop-shadow(0 0 10px rgba(243, 230, 200, 0.35));
+}
+@keyframes about-twinkle { to { opacity: 0.7; } }
 
 .about-kicker {
   text-align: center;

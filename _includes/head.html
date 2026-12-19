@@ -2,6 +2,12 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- if page.url == "/about/" %}
+  <script>
+    // About at night: dark palette and a night sky when the visitor's own clock says 7pm to 6am.
+    (function () { var h = new Date().getHours(); if (h >= 19 || h < 6) document.documentElement.classList.add('is-night'); })();
+  </script>
+  {%- endif %}
 
   {%- assign tab_title = page.tab_title | default: page.title -%}
   <title>{% if tab_title %}{{ site.title }} | {{ tab_title }}{% else %}{{ site.title }}{% endif %}</title>
