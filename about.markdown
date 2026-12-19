@@ -4,6 +4,27 @@ title: "About me"
 permalink: /about/
 ---
 
+<div class="about-night-row">
+  <button type="button" class="about-night-toggle" id="about-night-toggle" aria-pressed="false">
+    <span aria-hidden="true">&#9790;&#xFE0E;</span> Night mode
+  </button>
+</div>
+<script>
+  (function () {
+    var html = document.documentElement, btn = document.getElementById('about-night-toggle'), key = 'glownet:about-night';
+    var byClock = function () { var h = new Date().getHours(); return h >= 19 || h < 6; };
+    var sync = function () { btn.setAttribute('aria-pressed', html.classList.contains('is-night') ? 'true' : 'false'); };
+    sync();
+    btn.addEventListener('click', function () {
+      var night = !html.classList.contains('is-night');
+      html.classList.toggle('is-night', night);
+      // Picking what the clock would show anyway goes back to following the clock.
+      try { if (night === byClock()) localStorage.removeItem(key); else localStorage.setItem(key, night ? 'on' : 'off'); } catch (e) {}
+      sync();
+    });
+  })();
+</script>
+
 <div class="about-kicker">
   <p class="about-kicker__quote">&ldquo;You keep on learning and learning, and pretty soon you learn something no one has learned before.&rdquo;</p>
   <p class="about-kicker__author">— Richard Feynman</p>

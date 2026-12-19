@@ -367,6 +367,22 @@ html.is-night body::after {
 }
 @keyframes about-twinkle { to { opacity: 0.7; } }
 
+// the day / night toggle at the top of About
+.about-night-row { display: flex; justify-content: flex-end; margin: -0.5rem 0 1rem; }
+.about-night-toggle {
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--filament);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.about-night-toggle:hover { background: var(--tile); color: var(--ink); }
+.about-night-toggle[aria-pressed="true"] { background: var(--filament); color: var(--on-filament); }
+
 .about-kicker {
   text-align: center;
   margin: 0 0 2rem;
