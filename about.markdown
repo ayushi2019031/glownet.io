@@ -18,9 +18,9 @@ permalink: /about/
 </div>
 
 <div class="connect-row">
-  <a class="pill pill--filled" href="{{ "/public-files/Ayushi_Jain_Resume.pdf" | relative_url }}" target="_blank" rel="noopener">Résumé</a>
-  <a class="pill" href="https://github.com/ayushi2019031" target="_blank" rel="noopener">GitHub</a>
-  <a class="pill" href="https://linkedin.com/in/ayushi31" target="_blank" rel="noopener">LinkedIn</a>
+  <a class="pill pill--filled" href="{{ "/public-files/Ayushi_Jain_Resume.pdf" | relative_url }}" target="_blank" rel="noopener">Résumé<span class="sr-only"> (opens in new tab)</span></a>
+  <a class="pill" href="https://github.com/ayushi2019031" target="_blank" rel="noopener">GitHub<span class="sr-only"> (opens in new tab)</span></a>
+  <a class="pill" href="https://linkedin.com/in/ayushi31" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in new tab)</span></a>
   <a class="pill" href="mailto:{{ site.email }}">Email</a>
 </div>
 

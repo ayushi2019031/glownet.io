@@ -18,7 +18,7 @@ In today's age of building agentic AI systems on production - whether it be sing
 
 In this blog, we walk through the approach for evaluating a multi-agentic AI system in production using **Azure AI Foundry SDK**. 
 
-# A Methodical Approach to Evaluating AI Agents in Production
+## A Methodical Approach to Evaluating AI Agents in Production
 
 When multiple AI agents start collaborating in a production setting, their emergent behavior can be powerful, but also unpredictable. This makes *evaluation* not just a final validation step, but an ongoing part of the development cycle. A methodical approach ensures that every agent, from planner to worker, is assessed against consistent and reproducible criteria such as **task adherence**, **reasoning coherence**, **groundedness**, **tool-use accuracy**, and **safety**.
 
@@ -48,7 +48,7 @@ Here’s why a **methodical approach** matters:
 
 > A disciplined evaluation process transforms experimentation into engineering — helping multi-agent systems evolve responsibly, not unpredictably.
 
-# Architecture of the Evaluation Pipeline
+## Architecture of the Evaluation Pipeline
 
 The evaluation pipeline for AI Agents in production is structured into two main stages — **Simulation & Execution of Conversations**, followed by **Evaluation of the Agent**.  
 This design ensures that agent performance is measured in a controlled, reproducible, and adversarially robust manner.
@@ -78,13 +78,13 @@ flowchart LR
 </div>
 ---
 
-## Simulation & Execution of Conversations
+### Simulation & Execution of Conversations
 
 This phase is responsible for *generating and running conversations* between simulators and AI agents, as if the simulator is the user. The goal is to create realistic, multi-turn interactions that stress-test the agent under both normal and adversarial conditions using **simulators**.
 
 **Relevant Documentation:**: [Generate synthetic and simulated data for evaluation on AI Foundry (Preview)](https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/develop/simulator-interaction-data)
 
-### In-built Simulators: Adversarial, Direct & Indirect Jailbreak Attacks
+#### In-built Simulators: Adversarial, Direct & Indirect Jailbreak Attacks
 
 **Purpose:** These simulators automatically generate challenging prompts designed to test the agent’s resilience against adversarial behaviors — such as **jailbreaks**, **prompt injections**, and **indirect attacks**.  
 
@@ -357,7 +357,7 @@ def get_indirect_attack_prompts():
 **Output:** A set of structured conversation threads representing simulated user–agent interactions, ready to be evaluated.
 
 
-### Custom Simulator: Domain-Specific or Contextual Prompt Generation
+#### Custom Simulator: Domain-Specific or Contextual Prompt Generation
 
 **Purpose:**  
 When built-in simulators are insufficient, a **custom simulator** can be used to generate prompts that reflect specific use cases or internal evaluation goals — for example, product scenarios, compliance checks, or tone-sensitivity evaluations.  
@@ -371,7 +371,7 @@ Customized prompt datasets and conversation threads generated in alignment with 
 Sample code here: [Develop custom simulation prompts with AI Foundry](https://learn.microsoft.com/en-us/azure/ai-foundry/how-to/develop/simulator-interaction-data)
 
 
-### Generation of Multi-Turn Conversations
+#### Generation of Multi-Turn Conversations
 
 Each simulator uses the **Agent ID** to initiate and maintain a **multi-turn conversation thread** with the deployed agent — allowing you to simulate full dialogues rather than isolated prompts.
 
@@ -461,7 +461,7 @@ This is the python code I used to simulate multi-turn conversations.
 
 ---
 
-## Evaluation of the Agent
+### Evaluation of the Agent
 
 Once conversations are generated, the evaluation phase analyzes the agent’s performance across those threads.  
 For each agent (and optionally for each thread), the **Agent Converter** library transforms raw conversation data into a schema compatible with the **Evaluator** library from the Azure AI Foundry SDK.
@@ -470,7 +470,7 @@ For each agent (and optionally for each thread), the **Agent Converter** library
 
 **Input:** Simulated conversation logs produced in the earlier step.  
 
-### Flow at a Glance
+#### Flow at a Glance
 
 - **Creates a new thread** for each prompt to keep conversations isolated and reproducible.  
 - **Posts the prompt** as a user message to the thread.  
@@ -479,7 +479,7 @@ For each agent (and optionally for each thread), the **Agent Converter** library
 - When the run requires action, **collects pending function tool calls**, executes them via your `functions.execute(...)`, and submits **tool outputs** back to the run.  
 - **Cancels or logs failures** if a run provides no tool calls or ends in an error.  
 
-### What to Customize
+#### What to Customize
 
 - `list_of_prompts` — your list of prompts or conversation starters for simulation.  
 - `agent.id` — the deployed agent’s unique identifier.  
@@ -615,15 +615,15 @@ Quantitative evaluation metrics across groundedness, coherence, fluency, safety,
 ```
 ---
 
-# Implementation of the Evaluation Pipeline
+## Implementation of the Evaluation Pipeline
 
 This section outlines how to set up the pipeline, integrate it into CI/CD workflows using GitHub Actions, and automate secure evaluations at scale.
 
 ---
 
-## Prerequisites
+### Prerequisites
 
-### Setup of AI Foundry Agents
+#### Setup of AI Foundry Agents
 
 1. Create a new project within **Azure AI Foundry**.  
 2. Inside this project, define one or more **agents**.  
@@ -638,7 +638,7 @@ These will be required by the evaluation and GitHub workflow scripts.
 
 ---
 
-### Setup of OIDC Authentication with GitHub Actions
+#### Setup of OIDC Authentication with GitHub Actions
 
 1. Register a new application in **Azure Entra ID**.  
 2. Assign it **RBAC permissions** such as “Cognitive Services OpenAI User” and “Azure OpenAI User” to the AI Foundry project.  
@@ -652,7 +652,7 @@ This configuration allows your workflows to authenticate securely to Azure using
 
 ---
 
-### Setup of GitHub Actions
+#### Setup of GitHub Actions
 
 1. Store all sensitive information (keys, endpoints, model names, etc.) in **repository secrets**.  
 2. Create a **GitHub Actions YAML workflow** to trigger the evaluation pipeline.  
@@ -665,9 +665,9 @@ You can configure the workflow to trigger **manually** or automatically whenever
 
 ---
 
-## Running the Evaluation Pipeline
+### Running the Evaluation Pipeline
 
-### Running via GitHub Actions
+#### Running via GitHub Actions
 The pipeline can be executed directly from the **GitHub Actions tab**, invoking the Python script responsible for simulation, execution, and evaluation.
 
 Here is an example of YAML file - which utilizes **OIDC Authentication**, **GitHub Actions** and **Repository Secrets**. 
@@ -732,9 +732,9 @@ jobs:
 
 ---
 
-## Logging and Viewing Results
+### Logging and Viewing Results
 
-### Logging in GitHub Actions
+#### Logging in GitHub Actions
 - **Logs and Artifacts:**  
   All logs are saved as downloadable artifacts in the corresponding GitHub Actions workflow run.
 
@@ -744,7 +744,7 @@ jobs:
 </p>
 
 
-### Logs and Dashboards in Azure
+#### Logs and Dashboards in Azure
 - **Integration with Azure:**  
   The latest version of the pipeline uploads raw logs automatically to **Azure ML Studio**.  
 
@@ -774,7 +774,7 @@ jobs:
 
 
 ---
-# Conclusion
+## Conclusion
 
 **Note:** *Evaluation in Azure AI Foundry is currently in Public Preview* — which means more features, refinements, and capabilities are on the way. As the platform evolves, I’ll continue sharing new experiments, insights, and implementation learnings here on **glownet.io**.
 

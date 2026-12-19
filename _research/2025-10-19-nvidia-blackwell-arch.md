@@ -21,7 +21,7 @@ Link to the technical whitepaper: [NVIDIA Blackwell Architecture Technical Brief
   <strong><em>A single Blackwell GPU chip</em></strong>
 </p>
 
-# The Legacy Behind the Name
+## The Legacy Behind the Name
 
 NVIDIA’s architectures have long carried the names of pioneering thinkers — **Hopper** after Grace Hopper, **Lovelace** after Ada Lovelace, **Kepler**, **Turing**, and now **Blackwell**.  
 The tradition honors those whose ideas reshaped science and computation itself.
@@ -45,7 +45,7 @@ His legacy lives at the intersection of mathematics and intelligence — the sam
 
 ---
 
-# From Bigger Models to Longer Reasoning
+## From Bigger Models to Longer Reasoning
 
 For years, progress in AI has followed a simple scaling law — train larger models on more data. But Blackwell marks the beginning of another curve: test-time scaling, sometimes called long-thinking inference.
 
@@ -63,7 +63,7 @@ Where traditional scaling ended with training, Blackwell extends it into thought
 
 ---
 
-# From Hopper to Blackwell: Quantifying the Leap
+## From Hopper to Blackwell: Quantifying the Leap
 
 So how much of a leap is Blackwell? In NVIDIA’s own benchmarks and partner systems you’ll see up to 30× inference performance over Hopper in large-scale LLM clusters, ~2.5× raw compute in certain AI formats, and ~30 % gains in traditional FP64 workloads. The key gains come from boosted interconnect, massive memory and new low-precision formats — but as always, real-world gains will vary by workload.
 
@@ -90,7 +90,7 @@ So how much of a leap is Blackwell? In NVIDIA’s own benchmarks and partner sys
 
 ---
 
-# The Blackwell Platform — From a Chip to an AI Factory
+## The Blackwell Platform — From a Chip to an AI Factory
 
 One of the most misunderstood aspects of the Blackwell generation is that it isn’t just a *GPU architecture* — it’s a **system architecture**.  
 Every innovation inside Blackwell — from NVLink 5 and FP4 precision to the RAS engine — was designed not for a single card, but for the *entire stack* that scales from chips to data centers.
@@ -110,12 +110,12 @@ This scaling philosophy extends even further in **GB300-class systems**, which i
 
 ---
 
-# Architectural Innovations in BlackWell Architecture 
+## Architectural Innovations in BlackWell Architecture 
 
 The NVIDIA **Blackwell** architecture represents a generational leap not only in performance but in design philosophy — bridging the physical limits of silicon with the computational needs of modern AI.  
 Below are the major innovations that define this architecture.
 
-## Faster NVIDIA NV-Link Connects
+### Faster NVIDIA NV-Link Connects
 
 Blackwell introduces the **5th-generation NVLink** and **NVSwitch** domains, allowing up to **~1.8 TB/s of bidirectional bandwidth per GPU** — roughly double what Hopper achieved.  
 In addition, the dual-die “GB200 Ultra” class implements a **custom NV-High Bandwidth Interface (NV-HBI)**, delivering **10 TB/s** between the two GPU dies.  
@@ -126,7 +126,7 @@ Large models can be distributed across far more GPUs with minimal communication 
 
 > *“Up to 1.8 TB/s per GPU via NVLink 5.0, with 10 TB/s intra-GPU die link.”*  
 
-## New Second-Generation Transformer Engine
+### New Second-Generation Transformer Engine
 
 At the heart of Blackwell lies its **second-generation Transformer engine**, built to accelerate attention, context, and inference for trillion-parameter LLMs.
 
@@ -144,7 +144,7 @@ Together, these components create a hardware-software loop where the GPU and fra
 
 > *“Quantization to 4-bit precision, custom kernel parallelism, mapping, and disaggregation.”*  
 
-## Decompression Engine + SPARKS RAPIDS Libraries
+### Decompression Engine + SPARKS RAPIDS Libraries
 
 Blackwell incorporates a **dedicated decompression engine** to handle the massive data throughput required by compressed model weights and activations.  
 This engine ensures that even compressed data streams can feed the tensor cores at full speed, preventing memory bottlenecks.  
@@ -157,7 +157,7 @@ This combination ensures that models, datasets, and tensors remain GPU-resident 
   <strong><em>NVIDIA's RAPID library</em></strong>
 </p>
 
-## NVIDIA Confidential Computing
+### NVIDIA Confidential Computing
 
 Blackwell becomes the **first GPU architecture to integrate full confidential computing support**.  
 It includes hardware-enforced **trusted execution environments (TEEs)** and **encrypted memory / NVLink channels**, protecting both model weights and data during training and inference.  
@@ -167,7 +167,7 @@ This ensures sensitive or proprietary AI workloads — such as private LLMs or e
 > *“Secure model execution with inline encryption and TEE-level isolation, maintaining near-identical throughput.”*  
 > — NVIDIA Blackwell Platform Overview (2024)
 
-## Dual-Die Design — 10 TB/s NVIDIA High-Bandwidth Interface
+### Dual-Die Design — 10 TB/s NVIDIA High-Bandwidth Interface
 
 Blackwell GPUs adopt a **multi-chip module (MCM)** design.  
 Two large reticle-limited dies are linked using **NV-HBI (High Bandwidth Interface)** with an extraordinary **10 TB/s bidirectional throughput**, forming a unified GPU with shared memory and cache coherence.  
@@ -176,7 +176,7 @@ This dual-die design reduces inter-GPU communication overhead while providing th
 
 *Impact:* Enables larger model footprints per GPU, reduced latency during cross-die communication, and seamless distributed inference.
 
-## New Number Formats in Tensor Core Architecture
+### New Number Formats in Tensor Core Architecture
 
 Blackwell’s tensor cores introduce an expanded numeric range, including **FP4**, **FP6**, **NVFP4**, and **MXFP** formats alongside FP8, FP16, and BF16.  
 
@@ -191,7 +191,7 @@ These **microscaled precision formats** dramatically improve performance and ene
 
 > *“By supporting native FP4 computation, Blackwell effectively shifts the scaling curve — not by building larger models, but by enabling deeper reasoning per watt.”*  
 
-## Reliability, Availability, and Serviceability — The RAS Engine
+### Reliability, Availability, and Serviceability — The RAS Engine
 
 Among Blackwell’s quieter but deeply impactful innovations lies the **RAS (Reliability, Availability, and Serviceability) engine** — a system built to keep large-scale GPU clusters running with near-zero downtime.
 
@@ -208,7 +208,7 @@ That means no surprises, no unplanned downtime — just continuous operation at 
 
 ---
 
-### **Conclusion**
+#### **Conclusion**
 
 Hopper scaled the training curve; **Blackwell extends it into reasoning.**  
 With every terabyte of bandwidth and every 4-bit operation, NVIDIA isn’t just chasing speed — it’s rewriting what scaling means.

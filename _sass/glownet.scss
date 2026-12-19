@@ -8,8 +8,10 @@
   --paper-raised: #FDF7EC;
   --ink:          #412402;
   --ink-body:     #633806;
-  --ink-soft:     #854F0B;
+  --ink-soft:     #7E4B0A;   // 4.6:1 on --tile / --ember (WCAG AA text)
   --filament:     #EF9F27;
+  --on-filament:  #412402;   // text drawn on a --filament fill
+  --focus-ring:   #412402;   // filament is only 1.9:1 on paper; ink is 12:1
   --tile:         #FAC775;
   --ember:        #F5C4B3;
   --ember-ink:    #4A1B0C;
@@ -31,8 +33,10 @@
     --paper-raised: #2E1D08;
     --ink:          #FAEEDA;
     --ink-body:     #E8D3AE;
-    --ink-soft:     #C79A55;
+    --ink-soft:     #CDA465;
     --filament:     #EF9F27;
+    --on-filament:  #211405;
+    --focus-ring:   #EF9F27;
     --tile:         #5A3608;
     --ember:        #4A1B0C;
     --ember-ink:    #F5C4B3;
@@ -71,7 +75,7 @@ p, li { max-width: var(--measure); }
 a { color: var(--ink-soft); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 a:hover { color: var(--ink); }
 
-:focus-visible { outline: 2px solid var(--filament); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .wrapper, .page-content .wrapper { width: var(--column); max-width: none; margin-inline: auto; }
 
@@ -450,7 +454,7 @@ a:hover { color: var(--ink); }
 }
 .update-calendar__day--marked {
   background: var(--filament);
-  color: var(--ink);
+  color: var(--on-filament);
   font-weight: 600;
 }
 
@@ -829,7 +833,7 @@ a:hover { color: var(--ink); }
   font-size: 0.62rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--on-filament);
   background: var(--filament);
   padding: 0 6px;
   border-radius: 3px 3px 0 3px;
@@ -891,7 +895,7 @@ a:hover { color: var(--ink); }
   padding: 6px 14px;
   border-radius: 20px;
   background: var(--filament);
-  color: var(--ink);
+  color: var(--on-filament);
   font-size: 0.82rem;
   font-weight: 500;
   box-shadow: 0 3px 10px rgba(65, 36, 2, 0.2);
@@ -1157,7 +1161,7 @@ a:hover { color: var(--ink); }
   cursor: pointer;
 }
 .atlas__garment:hover:not(:disabled) { background: var(--tile); color: var(--ink); }
-.atlas__garment[aria-pressed="true"] { background: var(--filament); border-color: var(--filament); color: var(--ink); }
+.atlas__garment[aria-pressed="true"] { background: var(--filament); border-color: var(--filament); color: var(--on-filament); }
 .atlas__garment.is-locked { border-style: dashed; color: var(--ink-soft); opacity: 0.6; cursor: help; }
 .atlas__garment.is-locked:hover, .atlas__garment.is-locked:focus-visible { opacity: 1; background: transparent; color: var(--ink-soft); }
 
@@ -1486,9 +1490,28 @@ a:hover { color: var(--ink); }
   transition: background 120ms ease, color 120ms ease;
 }
 .atlas__sky-toggle button:hover { background: var(--tile); color: var(--ink); }
-.atlas__sky-toggle button[aria-pressed="true"] { background: var(--filament); color: var(--ink); }
+.atlas__sky-toggle button[aria-pressed="true"] { background: var(--filament); color: var(--on-filament); }
 
 // ---------------------------------------------------------------- a11y
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.skip-link:focus { top: 1rem; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+// nav links: keep the hit area at least 24px tall (WCAG 2.5.8)
+.masthead__nav a { display: inline-block; min-height: 24px; line-height: 24px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
