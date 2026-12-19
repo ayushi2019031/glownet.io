@@ -1,5 +1,5 @@
 // The Glownet Atlas sky: the atlas page wears the visitor's current weather
-// (sunny, rainy, snowy or cloudy) as its background.
+// (clear, rainy, snowy or cloudy) as its background. Clear skies show a sun by day, a moon and stars at night.
 //
 // Privacy: by default the place comes from the browser's time zone
 // (Asia/Kolkata -> Kolkata), not from GPS or an IP lookup. Only if the visitor
@@ -18,22 +18,29 @@
   var current = 'auto';
   var locate = document.getElementById('atlas-sky-locate');
 
-  var ICONS = { sunny: '☀︎', rainy: '☂︎', snowy: '❄︎', cloudy: '☁︎', off: '' };
+  var ICONS = { clear: '☀︎', rainy: '☂︎', snowy: '❄︎', cloudy: '☁︎', off: '' };
+  // 'sunny' was the old name for 'clear': saved choices and cached weather may still say it.
+  var norm = function (k) { return k === 'sunny' ? 'clear' : k; };
   var CACHE_KEY = 'glownet:sky', CHOICE_KEY = 'glownet:sky-choice', HOUR = 3600 * 1000;
 
   function read(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
   function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
 
+  var painted = { kind: 'off', night: false };
   function paint(kind, night) {
+    painted = { kind: kind, night: !!night };
     layer.className = 'atlas-weather' + (kind && kind !== 'off' ? ' atlas-weather--' + kind : '') + (night ? ' is-night' : '');
-    icon.textContent = ICONS[kind] || '';
+    var dark = night || document.documentElement.classList.contains('is-night');
+    icon.textContent = kind === 'clear' && dark ? '☾︎' : (ICONS[kind] || '');
   }
+  // Night mode switched (see the toggle in _includes/atlas.html): swap the sun and moon icon.
+  document.addEventListener('atlas:night', function () { paint(painted.kind, painted.night); });
 
   // WMO weather codes, folded into four skies.
   function kindFor(code) {
     if ([71, 73, 75, 77, 85, 86].indexOf(code) !== -1) return 'snowy';
     if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return 'rainy';
-    if (code <= 1) return 'sunny';
+    if (code <= 1) return 'clear';
     return 'cloudy';
   }
 
@@ -62,11 +69,12 @@
   }
 
   function describe(kind, place, night) {
-    var words = { sunny: night ? 'Clear night' : 'Sunny', rainy: 'Rainy', snowy: 'Snowy', cloudy: 'Cloudy' };
+    var words = { clear: night ? 'Clear night' : 'Clear skies', rainy: 'Rainy', snowy: 'Snowy', cloudy: 'Cloudy' };
     return words[kind] + ' ' + place;
   }
 
   function show(result) {
+    result.kind = norm(result.kind);
     paint(result.kind, result.night);
     label.textContent = describe(result.kind, result.precise ? 'where you are' : 'around ' + result.place, result.night);
     locate.hidden = !!result.precise;
@@ -124,7 +132,7 @@
     b.addEventListener('click', function () { choose(b.getAttribute('data-sky')); });
   });
 
-  var saved = read(CHOICE_KEY);
+  var saved = norm(read(CHOICE_KEY));
   choose(buttons.some(function (b) { return b.getAttribute('data-sky') === saved; }) ? saved : 'auto');
   sky.hidden = false;
 })();
