@@ -15,7 +15,7 @@ A running list of the small things that make me happy.
 4. Reading books from different genres
 5. Finding myself doing something well after months of work
 6. A deep slumber
-7. Dancing (though I am too shy to do it publicly)
+7. Dancing (though I am too shy to do it in public)
 8. Maintaining this website
 
 *I will keep adding to this list as I remember and discover more.*
