@@ -17,5 +17,10 @@ A running list of the small things that make me happy.
 6. A deep slumber
 7. Dancing (though I am too shy to do it in public)
 8. Maintaining this website
+9. Cats and cows
+10. Learning math
+11. In-depth analysis of ML/AI models: why they work and why they don't, through the mathematical equations
+12. Helping people learn better
+13. Reading the newspaper
 
 *I will keep adding to this list as I remember and discover more.*
