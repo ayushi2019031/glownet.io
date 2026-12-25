@@ -19,8 +19,14 @@ A running list of the small things that make me happy.
 8. Maintaining this website
 9. Cats and cows
 10. Learning math
-11. In-depth analysis of ML/AI models: why they work and why they don't, through the mathematical equations
+11. In-depth analysis of ML/AI models: using mathematical equations to understand why they work and why they don't
 12. Helping people learn better
 13. Reading the newspaper
+14. English pop songs
+15. Bollywood songs from the 2010s
+16. Clicking photographs of flowers
+17. Pasta
+18. Banana muffins, and chocolate muffins too
+19. Silken tofu
 
 *I will keep adding to this list as I remember and discover more.*
