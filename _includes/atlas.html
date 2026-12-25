@@ -276,6 +276,16 @@
     </template>
     {%- endif %}
 
+    <!-- easter egg: a faint X in the western sea. No label, no hint but the cat's. -->
+    <button type="button" class="atlas__x" id="atlas-x" style="left: 2.6%; top: 60%;" aria-label="Dig here?" aria-expanded="false" aria-controls="atlas-x-note">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5 L15 15 M15 5 L5 15"/></svg>
+    </button>
+    <div class="atlas__note atlas__x-note" id="atlas-x-note" hidden>
+      <p class="atlas__note-kicker">X marks the spot</p>
+      <p class="atlas__note-text">Well, well. You actually dug. Most sailors sail right past. As promised, buried treasure, for the nosy only:</p>
+      <a class="atlas__note-link" href="https://www.secretmessage.link/secret/6b2e9bac08f31/" target="_blank" rel="noopener noreferrer">open the chest →</a>
+    </div>
+
     <button type="button" class="atlas__cat-hit" id="atlas-cat-hit" aria-label="Talk to the cat"></button>
     <div class="atlas__bubble" id="atlas-bubble" role="status" hidden></div>
 
