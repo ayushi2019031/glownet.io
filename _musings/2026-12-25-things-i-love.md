@@ -40,32 +40,82 @@ A running list of the small things that make me happy.
 29. Playing strategy games, like chess, Google's game where a cute cat completes goals in four different cities, Sneaky Sasquatch and Snake.io
 30. K-dramas
 31. All shades of blue
-32. <span class="secret-item" data-secret='{"s":"2oGRlZRyL/Ku3iCrvCwNzQ==","i":"vVhLF59sH7RUSvua","c":"XYgjbhROJQTsThH7z68814I1BNFByY6MXbpaGIxbj4p5aq6Z7OiHrtuRVMZnL4w4lISvZ29LJTLLdMq59z7DqJ2oYMxngbevolhUZXsTo7JGaeCFq3xPvhXTrgefscYp77/j5KnvTRWWhsNj8H3J5leqsgOvsbNOwHcwJepLGO/vhuPp2z23Bu8CEsO0TWJ358RlG4nWLu54EPyZYTwZ2JR4Sgf7WkzhDlNBzqV0EX433LAvArg+T71mcSDq2xm83OWHTw=="}'><span class="secret-text">✱✱✱✱✱✱✱✱</span> <span class="secret-unlock"><input type="password" class="secret-word" placeholder="secret word" aria-label="Secret word" autocomplete="off" size="12"> <button type="button" class="secret-btn">Unlock</button> <span class="secret-msg" aria-live="polite"></span></span></span>
+32. <span class="secret-item" data-secret='{"s":"2oGRlZRyL/Ku3iCrvCwNzQ==","i":"vVhLF59sH7RUSvua","c":"XYgjbhROJQTsThH7z68814I1BNFByY6MXbpaGIxbj4p5aq6Z7OiHrtuRVMZnL4w4lISvZ29LJTLLdMq59z7DqJ2oYMxngbevolhUZXsTo7JGaeCFq3xPvhXTrgefscYp77/j5KnvTRWWhsNj8H3J5leqsgOvsbNOwHcwJepLGO/vhuPp2z23Bu8CEsO0TWJ358RlG4nWLu54EPyZYTwZ2JR4Sgf7WkzhDlNBzqV0EX433LAvArg+T71mcSDq2xm83OWHTw=="}'><span class="secret-text">✱✱✱✱✱✱✱✱</span></span>
 
 *I will keep adding to this list as I remember and discover more.*
 
 <script>
 (function () {
   var b64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+  var nopes = [
+    'Nope! 🙈',
+    'Still no. Are you sure you’re on the list?',
+    'Hmm. Suspicious. 🧐',
+    'Wrong again, but I admire the persistence.',
+    'The seal remains unimpressed.',
+    'If you’re guessing, you’re not on the list. 😌'
+  ];
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   document.querySelectorAll('.secret-item').forEach(function (el) {
     var d = JSON.parse(el.dataset.secret);
-    var input = el.querySelector('.secret-word');
-    var msg = el.querySelector('.secret-msg');
+    var text = el.querySelector('.secret-text');
+    var card = document.createElement('span');
+    card.className = 'secret-card';
+    card.innerHTML =
+      '<span class="secret-card__seal" aria-hidden="true">♡</span>' +
+      '<span class="secret-card__note">Shh. This one’s sealed. Only a handful of people know the magic word.</span>' +
+      '<span class="secret-card__row">' +
+        '<input type="password" class="secret-card__input" placeholder="the magic word…" aria-label="Magic word" autocomplete="off" spellcheck="false">' +
+        '<button type="button" class="secret-card__btn">Unseal ✦</button>' +
+      '</span>' +
+      '<span class="secret-card__msg" aria-live="polite"></span>';
+    el.appendChild(card);
+
+    var input = card.querySelector('.secret-card__input');
+    var btn = card.querySelector('.secret-card__btn');
+    var msg = card.querySelector('.secret-card__msg');
+    var tries = 0;
+
     var unlock = async function () {
+      if (!input.value.trim()) { msg.textContent = 'You have to type something, silly.'; return; }
+      btn.disabled = true;
       try {
-        var enc = new TextEncoder();
-        var base = await crypto.subtle.importKey('raw', enc.encode(input.value.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+        var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(input.value.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
         var key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(d.s), iterations: 250000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
         var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(d.i) }, key, b64(d.c));
-        el.querySelector('.secret-text').textContent = new TextDecoder().decode(pt);
-        el.querySelector('.secret-unlock').remove();
+        card.classList.add('is-open');
+        setTimeout(function () {
+          card.remove();
+          text.textContent = new TextDecoder().decode(pt);
+          text.classList.add('is-revealed');
+          if (!calm) sprinkle(el);
+        }, calm ? 0 : 450);
       } catch (e) {
-        msg.textContent = 'Not quite.';
+        msg.textContent = nopes[tries++ % nopes.length];
+        card.classList.remove('is-wrong');
+        void card.offsetWidth;
+        card.classList.add('is-wrong');
+        btn.disabled = false;
         input.select();
       }
     };
-    el.querySelector('.secret-btn').addEventListener('click', unlock);
+    btn.addEventListener('click', unlock);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') unlock(); });
   });
+
+  function sprinkle(el) {
+    var bits = ['♡', '✦', '♡', '✧', '♡', '✦', '♡', '✧'];
+    bits.forEach(function (b, i) {
+      var s = document.createElement('span');
+      s.className = 'secret-sparkle';
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = b;
+      s.style.left = (8 + i * 11) + '%';
+      s.style.animationDelay = (i * 70) + 'ms';
+      el.appendChild(s);
+      setTimeout(function () { s.remove(); }, 1800);
+    });
+  }
 })();
 </script>
