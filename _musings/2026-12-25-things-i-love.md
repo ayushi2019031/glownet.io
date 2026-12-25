@@ -37,5 +37,6 @@ A running list of the small things that make me happy.
 26. Berry-scented perfumes and creams
 27. Watching *Supernatural*
 28. Dreaming of paragliding in the Alps someday
+29. Playing strategy games, like chess, Google's game where a cute cat completes goals in four different cities, Sneaky Sasquatch and Snake.io
 
 *I will keep adding to this list as I remember and discover more.*
