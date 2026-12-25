@@ -1,11 +1,13 @@
 ---
 layout: post
-title: "Raspberry Sorbet"
-permalink: /musings/raspberry-sorbet/
+title: "An Attempt to Write Poems"
+permalink: /musings/an-attempt-to-write-poems/
 glyph: paper
 tags: [poem, food, little-joys]
-excerpt: "A tiny ode to a sweet, sour, pretty pink scoop from Big Chill."
+excerpt: "Small poems about small joys, starting with a sweet, sour, pretty pink scoop from Big Chill."
 ---
+
+### Raspberry Sorbet
 
 I love raspberry sorbet - it is sweet, it is sour<br>
 It is pretty pink, can get it at only one shop - my favorite Big Chill<br>
