@@ -28,5 +28,14 @@ A running list of the small things that make me happy.
 17. Pasta
 18. Banana muffins, and chocolate muffins too
 19. Silken tofu
+20. The satisfaction of cleaning up code :)
+21. Using Claude for learning
+22. Rivers: watching one flow and dipping my feet in it
+23. Standing in the ocean
+24. Mogre ke phool (jasmine flowers)
+25. My hair on the day I wash it
+26. Berry-scented perfumes and creams
+27. Watching *Supernatural*
+28. Dreaming of paragliding in the Alps someday
 
 *I will keep adding to this list as I remember and discover more.*
