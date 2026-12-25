@@ -533,6 +533,21 @@
     document.addEventListener('click', function (e) { if (!note.hidden && !note.contains(e.target)) closeNote(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !note.hidden) { closeNote(); bottle.focus(); } });
   }
+  // ------------------------------------------------------------ easter egg: X marks the spot
+
+  var xBtn = $('atlas-x'), xNote = $('atlas-x-note');
+  if (xBtn && xNote) {
+    var closeX = function () { xNote.hidden = true; xBtn.setAttribute('aria-expanded', 'false'); };
+    xBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!xNote.hidden) { closeX(); return; }
+      xNote.hidden = false;
+      xBtn.setAttribute('aria-expanded', 'true');
+      xBtn.classList.add('is-found');
+    });
+    document.addEventListener('click', function (e) { if (!xNote.hidden && !xNote.contains(e.target)) closeX(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !xNote.hidden) { closeX(); xBtn.focus(); } });
+  }
   // ------------------------------------------------------------ the crew: name, chatter, wardrobe
 
   var chatter = 0;
@@ -545,7 +560,8 @@
       'Pick a trade route below and I\'ll walk it with you.',
       'Something is floating out at sea… a bottle?',
       'Every piece you read is land we keep.',
-      'I smell coffee… wrong map.'
+      'I smell coffee… wrong map.',
+      'I buried something off the west coast. Don\'t tell anyone.'
     ];
     cat.say(lines[chatter % lines.length]);
     chatter++;
