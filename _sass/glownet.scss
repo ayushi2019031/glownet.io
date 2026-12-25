@@ -1631,3 +1631,115 @@ html.is-night { @include atlas-night-weather; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+// ---------------------------------------------------------------- secret item (Things I Love)
+// A sealed note under a list item; the script in the musing builds it and unseals it.
+
+.secret-item { position: relative; display: inline; }
+.secret-text { letter-spacing: 0.15em; color: var(--ink-soft); }
+.secret-text.is-revealed {
+  letter-spacing: normal;
+  color: var(--ink-body);
+  animation: secret-reveal 700ms ease both;
+}
+
+.secret-card {
+  position: relative;
+  display: block;
+  max-width: 26rem;
+  margin: 0.7rem 0 0.4rem;
+  padding: 1rem 1.1rem 0.9rem 3.6rem;
+  background: var(--paper-raised);
+  border: 1.5px dashed var(--filament);
+  border-radius: 14px;
+  transform: rotate(-0.8deg);
+  box-shadow: 3px 4px 0 var(--tile);
+  transition: transform 200ms ease, opacity 400ms ease;
+}
+.secret-card:hover, .secret-card:focus-within { transform: rotate(0deg); }
+
+.secret-card__seal {
+  position: absolute;
+  left: 0.9rem;
+  top: 0.9rem;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--filament);
+  color: var(--on-filament);
+  font-size: 1.05rem;
+  line-height: 1;
+  box-shadow: inset 0 0 0 3px var(--tile);
+  animation: secret-bob 2.6s ease-in-out infinite;
+}
+
+.secret-card__note {
+  display: block;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.secret-card__row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+
+.secret-card__input {
+  flex: 1 1 9rem;
+  min-width: 0;
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.25rem 0.1rem;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px dotted var(--ink-soft);
+  border-radius: 0;
+}
+.secret-card__input::placeholder { color: var(--ink-soft); opacity: 0.8; font-style: italic; }
+.secret-card__input:focus { outline: none; border-bottom-style: solid; border-bottom-color: var(--filament); }
+
+.secret-card__btn {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0.3rem 0.95rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--filament);
+  color: var(--on-filament);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+.secret-card__btn:hover { transform: translateY(-1px) rotate(-2deg); }
+.secret-card__btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.secret-card__btn:disabled { opacity: 0.6; cursor: wait; }
+
+.secret-card__msg { display: block; min-height: 1.3em; margin-top: 0.35rem; font-size: 0.85rem; color: var(--ember-ink); }
+.secret-card__msg:empty { min-height: 0; margin: 0; }
+
+.secret-card.is-wrong { animation: secret-wobble 420ms ease; }
+.secret-card.is-open { opacity: 0; transform: rotate(4deg) scale(0.92); }
+.secret-card.is-open .secret-card__seal { transform: scale(1.4); }
+
+.secret-sparkle {
+  position: absolute;
+  bottom: 0.2em;
+  color: var(--filament);
+  font-size: 1rem;
+  pointer-events: none;
+  animation: secret-float 1.6s ease-out both;
+}
+
+@keyframes secret-bob { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-3px) rotate(6deg); } }
+@keyframes secret-wobble {
+  0%, 100% { transform: rotate(-0.8deg) translateX(0); }
+  20% { transform: rotate(-2deg) translateX(-6px); }
+  40% { transform: rotate(1deg) translateX(5px); }
+  60% { transform: rotate(-1.5deg) translateX(-3px); }
+  80% { transform: rotate(0deg) translateX(2px); }
+}
+@keyframes secret-reveal { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }
+@keyframes secret-float { from { opacity: 1; transform: translateY(0) scale(0.8); } to { opacity: 0; transform: translateY(-2.6rem) scale(1.2); } }
